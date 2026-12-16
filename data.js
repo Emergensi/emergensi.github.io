@@ -3,11 +3,25 @@
 window.IGD_LINK_GROUPS = [
   {
     "id": "operasional",
-    "urutan": ["operasional-aviat-in-hospital", "operasional-aviat-out-hospital", "operasional-patient-registration", "operasional-patient-registration-homecare", "panduan-dokumentasi-klinis", "operasional-formulir-igd", "operasional-gdrive-ugd-file"],
+    "urutan": ["operasional-kamar-ranap", "operasional-aviat-in-hospital", "operasional-aviat-out-hospital", "operasional-patient-registration", "operasional-patient-registration-homecare", "panduan-dokumentasi-klinis", "operasional-formulir-igd", "operasional-gdrive-ugd-file"],
     "title": "Beranda Operasional",
     "subtitle": "Tautan kerja harian setiap shift: register, formulir, AVIAT, dan folder IGD.",
     "icon": "⚡",
     "items": [
+      {
+        "title": "Kamar Rawat Inap",
+        "desc": "Ketersediaan bed rawat inap terkini: kosong, terisi, dan rencana pulang per kelas. Cek sebelum terima rujukan.",
+        "url": "kamar/",
+        "type": "Halaman",
+        "tag": "page",
+        "slug": "operasional-kamar-ranap",
+        "localPath": "kamar/",
+        "externalUrl": "",
+        "aksi": [
+          {"label": "Lihat kamar", "url": "kamar/"},
+          {"label": "Lihat Sheet", "url": "https://docs.google.com/spreadsheets/d/1-iyDvdyD8Z9b44PfM5zs2fOFC59rfodC-isTg9XjtOU/edit"}
+        ]
+      },
       {
         "title": "Panduan Dokumentasi Klinis",
         "desc": "Cek kelengkapan anamnesis, pemeriksaan & penunjang sebelum rekam medis final, supaya diagnosis & tindakan tidak dispute BPJS.",

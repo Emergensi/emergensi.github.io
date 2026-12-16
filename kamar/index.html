@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id" data-protected="true">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b91c1c" />
+  
+  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../assets/site.webmanifest" />
+  <title>Input Suhu Ruangan IGD — Emergency Unit SGH</title>
+  <link rel="stylesheet" href="../style.css?v=20261022220015" />
+  <script src="../auth.js"></script>
+  <script>window.IGDAuth.requireAuth();</script>
+  <style>
+    .km-top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+    .km-top small{color:var(--muted)}
+    .km-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+    .km-stat{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+    .km-stat-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column}
+    .km-stat-card b{font-size:2rem;line-height:1}
+    .km-stat-card span{color:var(--muted);font-size:.85rem;margin-top:4px}
+    .km-s-kosong{background:#ecfdf5;border-color:#a7f3d0}.km-s-kosong b{color:#047857}
+    .km-s-terisi{background:#fef2f2;border-color:#fecaca}.km-s-terisi b{color:#b91c1c}
+    .km-s-pulang{background:#fffbeb;border-color:#fde68a}.km-s-pulang b{color:#b45309}
+    .km-kelas{margin-bottom:14px}
+    .km-kelas-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .km-kelas-head small{color:#b45309}
+    .km-kelas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+    .km-kelas-item{border:1px solid #a7f3d0;background:#f0fdf4;border-radius:14px;padding:10px 12px}
+    .km-kelas-item.penuh{border-color:#fecaca;background:#fef2f2}
+    .km-kelas-nm{font-weight:800}
+    .km-kelas-n{color:var(--muted)}.km-kelas-n b{font-size:1.5rem;color:#047857}
+    .km-kelas-item.penuh .km-kelas-n b{color:#b91c1c}
+    .km-kelas-jk{font-size:.8rem;color:var(--muted)}.km-kelas-jk em{color:#b45309;font-style:normal}
+    .km-filter{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+    .km-fgrp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .km-fgrp>span{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:56px}
+    .km-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem;cursor:pointer}
+    .km-chip.on{background:#0f172a;color:#fff;border-color:#0f172a}
+    .km-bangsal{margin:20px 0 10px;font-size:1.15rem}
+    .km-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+    .km-room{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .km-room.ada{border-color:#6ee7b7;box-shadow:0 0 0 2px #d1fae5}
+    .km-room header{display:flex;justify-content:space-between;align-items:flex-start}
+    .km-room header b{font-size:1.35rem;margin-right:8px}
+    .km-room header span{color:var(--muted);font-weight:700;font-size:.85rem}
+    .km-room header em{font-style:normal;font-weight:800;font-size:.8rem;color:#b91c1c}
+    .km-room.ada header em{color:#047857}
+    .km-beds{display:grid;gap:8px}
+    .km-bed{border-radius:12px;padding:9px 11px;border:1px solid}
+    .km-bed-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+    .km-bed small{color:var(--muted);font-size:.8rem}
+    .km-pill{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+    .km-kosong{background:#f0fdf4;border-color:#bbf7d0}.km-kosong .km-pill{background:#059669;color:#fff}
+    .km-terisi{background:#fef2f2;border-color:#fecaca}.km-terisi .km-pill{background:#dc2626;color:#fff}
+    .km-pulang{background:#fffbeb;border-color:#fde68a}.km-pulang .km-pill{background:#d97706;color:#fff}
+    .km-nama{font-weight:800;margin-top:4px}.km-nama span{font-weight:600;color:var(--muted)}
+    .km-dx{font-size:.82rem;margin-top:2px}
+    .km-meta{font-size:.78rem;color:var(--muted);margin-top:2px}
+    .km-catatan{font-size:.8rem;background:#fff7ed;border:1px dashed #fdba74;border-radius:10px;padding:6px 9px;color:#9a3412}
+    .km-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+    .km-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+    .km-foot{font-size:.8rem;color:var(--muted);margin-top:18px}
+    @media (max-width:640px){.km-stat{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body data-page="kamar" data-group="operasional" data-root="../">
+  <div class="page-shell">
+    <header class="page-hero">
+      
+      <nav class="topbar" aria-label="Navigasi utama">
+        <a class="brand" href="../index.html" aria-label="Emergency Unit SGH">
+          <span class="brand-mark logo-mark"><img src="../assets/emergency-logo.png" alt="Logo Emergency Unit"></span>
+          <span>
+            <strong>Emergency Unit</strong>
+            <small>Sedayu General Hospital</small>
+          </span>
+        </a>
+        <div class="top-actions">
+          <a class="ghost-btn home-first" href="../index.html">Beranda</a>
+          <div class="nav-links" id="navLinks" aria-label="Menu kategori"></div>
+          <button class="ghost-btn danger" type="button" id="logoutBtn">Keluar</button>
+        </div>
+      </nav>
+      <section class="page-hero-card">
+        <a class="breadcrumb" href="../index.html">← Kembali ke beranda</a>
+        <div class="page-title-row">
+          <span class="page-big-icon" id="pageIcon">🛏️</span>
+          <div>
+            <span class="eyebrow"><span></span> OPERASIONAL</span>
+            <h1 id="pageTitle">Kamar Rawat Inap</h1>
+          </div>
+        </div>
+        <p id="pageSubtitle">Ketersediaan bed rawat inap terkini: kamar kosong, terisi, dan rencana pulang. Cek sebelum menerima rujukan atau memindahkan pasien IGD ke bangsal.</p>
+        <div class="page-hero-meta">
+          <span>Diperbarui otomatis tiap 2 menit</span>
+          <a class="hero-pill hero-pill-utama" href="#" target="_blank" rel="noopener" id="kmSheet">📄 Buka sheet Update Kamar RANAP ↗</a>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section class="section pt-page">
+        <div class="km-top">
+          <div class="km-legend"><span><i style="background:#059669"></i>Kosong</span><span><i style="background:#dc2626"></i>Terisi</span><span><i style="background:#d97706"></i>Rencana pulang (BLPL)</span></div>
+          <div><small id="kmStatus"></small> <button type="button" class="km-btn" id="kmMuat">↻ Muat ulang</button></div>
+        </div>
+        <div id="kmRoot"><p class="pt-sub">Memuat data kamar…</p></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../data.js?v=20261023083315"></script>
+  <script src="../app.js?v=20261022220015"></script>
+  <script src="../kamar.js?v=20261216"></script>
+</body>
+</html>
