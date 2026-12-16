@@ -40,31 +40,47 @@
     .km-fgrp>span{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:56px}
     .km-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem;cursor:pointer}
     .km-chip.on{background:#0f172a;color:#fff;border-color:#0f172a}
-    .km-bangsal{margin:20px 0 10px;font-size:1.15rem}
-    .km-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-    .km-room{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
-    .km-room.ada{border-color:#6ee7b7;box-shadow:0 0 0 2px #d1fae5}
-    .km-room header{display:flex;justify-content:space-between;align-items:flex-start}
-    .km-room header b{font-size:1.35rem;margin-right:8px}
-    .km-room header span{color:var(--muted);font-weight:700;font-size:.85rem}
-    .km-room header em{font-style:normal;font-weight:800;font-size:.8rem;color:#b91c1c}
-    .km-room.ada header em{color:#047857}
-    .km-beds{display:grid;gap:8px}
-    .km-bed{border-radius:12px;padding:9px 11px;border:1px solid}
+    .km-bangsal{margin:26px 0 4px}
+    .km-bangsal h3{font-size:1.25rem;margin:0}
+    .km-kls{margin-top:14px}
+    .km-baris{display:flex;flex-wrap:wrap;gap:0 24px}
+    .km-baris .km-kls{flex:var(--n) 1 calc(var(--n) * 210px)}
+    .km-grid.satu{grid-template-columns:repeat(var(--n,1),minmax(190px,1fr))}
+    .km-kls-head{display:flex;align-items:baseline;gap:10px;padding:0 2px 8px;border-bottom:1px solid var(--line);margin-bottom:12px}
+    .km-kls-head b{font-size:1rem}
+    .km-kls-head span{font-size:.82rem;color:var(--muted)}
+    .km-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px;align-items:start}
+        .km-room{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+    .km-room.ada{border-color:#86efac}
+    .km-room header{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+    .km-room header b{font-size:1.3rem;letter-spacing:-.01em}
+    .km-tag{font-style:normal;font-weight:800;font-size:.72rem;padding:3px 9px;border-radius:999px}
+    .km-t-ok{background:#dcfce7;color:#047857}.km-t-full{background:#fee2e2;color:#b91c1c}.km-t-plg{background:#fef3c7;color:#b45309}
+    .km-beds{display:grid;gap:8px;flex:1}
+    .km-room.dua .km-beds{grid-template-columns:1fr 1fr}
+    .km-bed{border-radius:12px;padding:9px 10px;border:1px solid;display:flex;flex-direction:column;gap:3px;min-width:0}
     .km-bed-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-    .km-bed small{color:var(--muted);font-size:.8rem}
-    .km-pill{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+    .km-bed-top b{font-size:.9rem}
+    .km-pill{font-size:.62rem;font-weight:800;padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
     .km-kosong{background:#f0fdf4;border-color:#bbf7d0}.km-kosong .km-pill{background:#059669;color:#fff}
-    .km-terisi{background:#fef2f2;border-color:#fecaca}.km-terisi .km-pill{background:#dc2626;color:#fff}
+    .km-terisi{background:#fff5f5;border-color:#fecaca}.km-terisi .km-pill{background:#dc2626;color:#fff}
     .km-pulang{background:#fffbeb;border-color:#fde68a}.km-pulang .km-pill{background:#d97706;color:#fff}
-    .km-nama{font-weight:800;margin-top:4px}.km-nama span{font-weight:600;color:var(--muted)}
-    .km-dx{font-size:.82rem;margin-top:2px}
-    .km-meta{font-size:.78rem;color:var(--muted);margin-top:2px}
-    .km-catatan{font-size:.8rem;background:#fff7ed;border:1px dashed #fdba74;border-radius:10px;padding:6px 9px;color:#9a3412}
+    .km-kosong-isi{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#047857;font-weight:600;margin-top:4px}
+    .km-jk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d1fae5;font-size:.75rem}
+    .km-jk-L{background:#dbeafe;color:#1d4ed8}.km-jk-P{background:#fce7f3;color:#be185d}
+    .km-sub{font-size:.75rem;color:var(--muted)}
+    .km-nama{font-weight:800;font-size:.9rem;line-height:1.25;margin-top:2px}
+    .km-nama span{font-weight:600;color:var(--muted);font-size:.78rem;margin-left:6px}
+    .km-dx{font-size:.78rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .km-row{display:flex;gap:6px;font-size:.74rem;color:#475569;line-height:1.3;min-width:0}
+    .km-row i{font-style:normal;font-weight:800;font-size:.62rem;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8;flex:0 0 32px;padding-top:1px}
+    .km-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .km-catatan{font-size:.76rem;background:#fff7ed;border:1px dashed #fdba74;border-radius:10px;padding:5px 9px;color:#9a3412}
     .km-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
     .km-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
-    .km-foot{font-size:.8rem;color:var(--muted);margin-top:18px}
-    @media (max-width:640px){.km-stat{grid-template-columns:repeat(2,1fr)}}
+    .km-foot{font-size:.8rem;color:var(--muted);margin-top:24px}
+    @media (max-width:980px){.km-grid{grid-template-columns:1fr}}
+    @media (max-width:640px){.km-stat{grid-template-columns:repeat(2,1fr)}.km-grid,.km-grid.satu{grid-template-columns:1fr}.km-grid.satu{grid-template-columns:1fr 1fr}.km-baris .km-kls{flex-basis:100%}}
   </style>
 </head>
 <body data-page="kamar" data-group="operasional" data-root="../">
@@ -105,7 +121,7 @@
     <main>
       <section class="section pt-page">
         <div class="km-top">
-          <div class="km-legend"><span><i style="background:#059669"></i>Kosong</span><span><i style="background:#dc2626"></i>Terisi</span><span><i style="background:#d97706"></i>Rencana pulang (BLPL)</span></div>
+          <div class="km-legend"><span><i style="background:#059669"></i>Kosong</span><span><i style="background:#dc2626"></i>Terisi</span><span><i style="background:#d97706"></i>Pulang (BLPL)</span></div>
           <div><small id="kmStatus"></small> <button type="button" class="km-btn" id="kmMuat">↻ Muat ulang</button></div>
         </div>
         <div id="kmRoot"><p class="pt-sub">Memuat data kamar…</p></div>
@@ -115,6 +131,6 @@
 
   <script src="../data.js?v=20261023083315"></script>
   <script src="../app.js?v=20261022220015"></script>
-  <script src="../kamar.js?v=20261216"></script>
+  <script src="../kamar.js?v=20261216b"></script>
 </body>
 </html>

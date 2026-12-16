@@ -52,23 +52,48 @@
     return [...m.entries()].sort((a, b) => urut(a[0]) - urut(b[0]));
   }
 
+  // "dr. Bambang ,Sp. PD, \nRABER dr. Sofia" -> ["dr. Bambang, Sp.PD", "dr. Sofia (raber)"]
+  function rapiDpjp(t) {
+    return String(t || '').split(/\n+/).map((x) => x.replace(/\s+,/g, ',').replace(/,\s*$/, '').replace(/\s{2,}/g, ' ').trim())
+      .filter(Boolean).map((x) => x.replace(/^((?:raber\s+)?dr\.?\s*[^,]+?)(?:,|\s+Sp\b).*$/i, '$1').trim())
+      .map((x) => /^raber\b/i.test(x) ? x.replace(/^raber\s*/i, '') + ' (raber)' : x);
+  }
+  const rapiNama = (n) => String(n || '').replace(/\.(?=\S)/g, '. ').replace(/\s{2,}/g, ' ').trim()
+    .replace(/\b([A-Z])([A-Z]+)\b/g, (m, x, y) => (m.length > 2 ? x + y.toLowerCase() : m));
+  const rapiTeks = (t) => String(t || '').replace(/[,;.]?\s*\n\s*-?\s*/g, '; ').replace(/^-\s*/, '').replace(/\s+,/g, ',').replace(/,(?=\S)/g, ', ').replace(/[;,.\s]+$/, '');
+
   function tile(b, k) {
     const jk = untukJk(k);
     const label = b.bed ? 'Bed ' + b.bed : 'Bed';
     if (b.status === 'kosong') {
       return `<div class="km-bed km-kosong"><div class="km-bed-top"><b>${esc(label)}</b><span class="km-pill">Kosong</span></div>
-        <small>${jk ? 'Untuk pasien ' + labelJk[jk].toLowerCase() : 'Siap ditempati'}</small></div>`;
+        <div class="km-kosong-isi">${jk ? `<span class="km-jk km-jk-${jk}">${jk === 'L' ? '♂' : '♀'}</span>Khusus ${labelJk[jk].toLowerCase()}` : '<span class="km-jk">✓</span>Siap ditempati'}</div></div>`;
     }
     const pulang = b.status === 'pulang';
-    const ident = data.lengkap && b.nama
-      ? `<div class="km-nama">${esc(b.nama)}${b.usia ? ` <span>· ${esc(b.usia)} th</span>` : ''}</div>
-         ${b.dx ? `<div class="km-dx">${esc(b.dx)}</div>` : ''}
-         ${b.dpjp ? `<div class="km-meta">👨‍⚕️ ${esc(b.dpjp.replace(/\n+/g, ' · '))}</div>` : ''}
-         ${b.ket ? `<div class="km-meta">📝 ${esc(b.ket)}</div>` : ''}`
-      : '';
+    const sub = [b.jk ? labelJk[b.jk] : '', b.hak ? 'Hak ' + b.hak : ''].filter(Boolean).join(' · ');
+    let isi = '';
+    if (data.lengkap && b.nama) {
+      const dpjp = rapiDpjp(b.dpjp);
+      const ket = rapiTeks(b.ket).replace(/\bBLPL\b;?\s*/i, '').trim();
+      isi = `<div class="km-nama" title="${esc(b.nama)}">${esc(rapiNama(b.nama))}${b.usia ? `<span>${esc(b.usia)} th</span>` : ''}</div>
+        ${b.dx ? `<div class="km-dx" title="${esc(rapiTeks(b.dx))}">${esc(rapiTeks(b.dx))}</div>` : ''}
+        ${dpjp.length ? `<div class="km-row" title="${esc(dpjp.join('\n'))}"><i>DPJP</i><span>${esc(dpjp.join(' · '))}</span></div>` : ''}
+        ${ket ? `<div class="km-row" title="${esc(ket)}"><i>Ket</i><span>${esc(ket)}</span></div>` : ''}`;
+    }
     return `<div class="km-bed ${pulang ? 'km-pulang' : 'km-terisi'}"><div class="km-bed-top"><b>${esc(label)}</b>
-        <span class="km-pill">${pulang ? 'Rencana pulang' : 'Terisi'}</span></div>
-        <small>${b.jk ? labelJk[b.jk] : ''}${b.hak ? ' · hak ' + esc(b.hak) : ''}</small>${ident}</div>`;
+        <span class="km-pill">${pulang ? 'Pulang' : 'Terisi'}</span></div>
+        <div class="km-sub">${esc(sub)}</div>${isi}</div>`;
+  }
+
+  function kartuKamar(k) {
+    const kos = k.bed.filter((b) => b.status === 'kosong').length;
+    const plg = k.bed.filter((b) => b.status === 'pulang').length;
+    const tanda = kos ? `<em class="km-tag km-t-ok">${kos} kosong</em>` : plg ? `<em class="km-tag km-t-plg">${plg} pulang</em>` : '<em class="km-tag km-t-full">Penuh</em>';
+    return `<article class="km-room${kos ? ' ada' : ''}${k.bed.length > 1 ? ' dua' : ''}">
+      <header><b>${esc(k.nomor)}</b>${tanda}</header>
+      <div class="km-beds">${k.bed.map((b) => tile(b, k)).join('')}</div>
+      ${k.catatan ? `<div class="km-catatan">⚠️ ${esc(k.catatan)}</div>` : ''}
+    </article>`;
   }
 
   function render() {
@@ -111,18 +136,25 @@
       </div>
 
       ${(data.bangsal || []).filter((bg) => filter.bangsal === 'semua' || bg.nama === filter.bangsal).map((bg) => {
-        const ks = tampil.filter((k) => k.bangsal === bg.nama);
         if (!bg.kamar.length) return '';
-        return `<h3 class="km-bangsal">Bangsal ${esc(bg.nama.charAt(0) + bg.nama.slice(1).toLowerCase())}</h3>
-          <div class="km-grid">${ks.length ? ks.map((k) => {
-            const kos = k.bed.filter((b) => b.status === 'kosong').length;
-            return `<article class="km-room${kos ? ' ada' : ''}">
-              <header><div><b>${esc(k.nomor)}</b><span>${esc(k.kelas)}</span></div>
-                <em>${kos ? kos + ' kosong' : 'Penuh'}</em></header>
-              <div class="km-beds">${k.bed.map((b) => tile(b, k)).join('')}</div>
-              ${k.catatan ? `<div class="km-catatan">⚠️ ${esc(k.catatan)}</div>` : ''}
-            </article>`;
-          }).join('') : '<p class="pt-sub">Tidak ada kamar sesuai filter.</p>'}</div>`;
+        const ks = tampil.filter((k) => k.bangsal === bg.nama);
+        const kel = perKelas(ks.length ? ks : []);
+        return `<div class="km-bangsal"><h3>Bangsal ${esc(bg.nama.charAt(0) + bg.nama.slice(1).toLowerCase())}</h3></div>
+          ${ks.length ? (() => {
+            // kelas berisi kamar 1 bed (VVIP/VIP/Kelas 1) dijajarkan dalam satu baris supaya tidak banyak ruang kosong
+            const blok = kel.map(([nama, x]) => {
+              const rooms = ks.filter((k) => (k.kelas || 'Lainnya') === nama);
+              const satu = rooms.every((r) => r.bed.length === 1);
+              return { satu, html: `<section class="km-kls${satu ? ' km-kls-satu' : ''}" style="${satu ? '--n:' + rooms.length : ''}">
+                <div class="km-kls-head"><b>${esc(nama)}</b><span>${x.kosong}/${x.total} kosong</span></div>
+                <div class="km-grid${satu ? ' satu' : ''}">${rooms.map(kartuKamar).join('')}</div></section>` };
+            });
+            let out = '', antre = [];
+            const tutup = () => { if (antre.length) out += `<div class="km-baris">${antre.join('')}</div>`; antre = []; };
+            blok.forEach((b) => { if (b.satu) antre.push(b.html); else { tutup(); out += b.html; } });
+            tutup();
+            return out;
+          })() : '<p class="pt-sub">Tidak ada kamar sesuai filter.</p>'}`;
       }).join('')}
       ${kosongBangsal.length ? `<p class="pt-sub">Belum ada data untuk bangsal: ${kosongBangsal.map(esc).join(', ')}.</p>` : ''}
       <p class="km-foot">${data.lengkap ? '🔓 Mode staf: nama & diagnosis pasien ditampilkan.' : '🔒 Nama & diagnosis pasien hanya tampil di perangkat staf/pimpinan yang sudah login.'}
