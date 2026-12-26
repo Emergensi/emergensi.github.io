@@ -45,6 +45,18 @@
   }
 
   const GANDA = ['perawat', 'tindakan'];
+  // isian umur: gabungkan angka + satuan ke input tersembunyi "umur"
+  document.addEventListener('input', sinkronUmur, true);
+  document.addEventListener('change', sinkronUmur, true);
+  function sinkronUmur(e) {
+    const w = e.target.closest && e.target.closest('.rf-umur');
+    if (!w) return;
+    const n = parseInt(w.querySelector('[data-umur-n]').value, 10), s = w.querySelector('[data-umur-s]').value;
+    let v = '';
+    if (n > 0) v = s === 'th' ? String(n) : s === 'bln' ? (n >= 24 ? String(Math.floor(n / 12)) : n + ' bln') : (n >= 30 ? Math.floor(n / 30) + ' bln' : n + ' hr');
+    w.querySelector('input[name="umur"]').value = v;
+  }
+
   function isianHtml(k, def, pilihan, nilai) {
     const id = 'rf-' + k + '-' + Math.random().toString(36).slice(2, 7);
     const lab = `<label for="${id}">${esc(def.label)}</label>`;
@@ -63,6 +75,13 @@
     }
     if (def.tipe === 'cek') {
       return `<div class="rf-f rf-cek"><label><input type="checkbox" name="${k}"${nilai ? ' checked' : ''}> ${esc(def.label)}</label></div>`;
+    }
+    if (k === 'umur') {                                   // angka + satuan → tersimpan "45" / "8 bln" / "12 hr"
+      const m = String(nilai || '').trim().match(/^(\d+)\s*(bln|hr)?$/i);
+      const n = m ? m[1] : '', sat = m && m[2] ? m[2].toLowerCase() : 'th';
+      return `<div class="rf-f">${lab}<div class="rf-jam rf-umur"><input id="${id}" type="number" min="1" max="130" inputmode="numeric" value="${esc(n)}" data-umur-n>
+        <select data-umur-s aria-label="Satuan umur"><option value="th"${sat === 'th' ? ' selected' : ''}>tahun</option><option value="bln"${sat === 'bln' ? ' selected' : ''}>bulan</option><option value="hr"${sat === 'hr' ? ' selected' : ''}>hari</option></select>
+        <input type="hidden" name="umur" value="${esc(nilai || '')}"></div><small class="rf-info">Di bawah 2 tahun pakai bulan; di bawah 1 bulan pakai hari.</small></div>`;
     }
     const panjang = k === 'diagnosis' || k === 'alamat';
     return `<div class="rf-f">${lab}${panjang ? `<textarea id="${id}" name="${k}" rows="2">${esc(nilai || '')}</textarea>`
@@ -132,7 +151,7 @@
     try { o = await opsi(token); } catch (e) { wadah.innerHTML = '<p class="rf-err">Gagal memuat form: ' + esc(e.message) + '</p>'; return; }
     const kelompok = [
       ['Identitas', ['rm', 'nama', 'jk', 'umur', 'status', 'alamat', 'jaminan']],
-      ['Kedatangan', ['jamDatang', 'caraDatang', 'rujukanDari', 'kll', 'gadar', 'triase', 'jamTangani']],
+      ['Kedatangan', ['jamDatang', 'caraDatang', 'rujukanDari', 'kll', 'gadar', 'ats', 'triase', 'jamTangani']],
       ['Pemeriksaan', ['diagnosis', 'kasus', 'dokter', 'perawat', 'tindakan']]
     ];
     wadah.innerHTML = `<form class="rf-form rf-baru">${kelompok.map(([judul, ks]) => `<fieldset><legend>${judul}</legend>${ks.filter((k) => o.isian[k])
