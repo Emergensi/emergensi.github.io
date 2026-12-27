@@ -105,16 +105,27 @@
     out.push(B('Masih di IGD : ' + masihN));
     if (ada(h.catatanShift)) { out.push(''); out.push(B('CATATAN SHIFT')); out.push(h.catatanShift); }
 
-    // semua pasien lengkap: yang masih di IGD / perlu tindak lanjut lebih dulu, lalu yang sudah keluar
-    const perlu = d.pasien.filter(lengkap), penuh = perlu.concat(d.pasien.filter((p) => !lengkap(p))), ringkas = [];
+    // dikelompokkan: masih di IGD / perlu tindak lanjut · rawat inap · keluar IGD (BLPL, rujuk, APS, DOA)
+    const kel = (p) => {
+      const rc = String(p.rencana || '').toUpperCase();
+      const ranap = /RAWAT INAP|RANAP|RUANG OPERASI|OPERASI|\bOK\b|ICU|HCU|ICCU|NICU|PICU|KAMAR/.test(rc) && !/RUJUK/.test(rc);
+      if (p.masih === true) return 1;
+      if (p.masih === false) return ranap ? 3 : 2;
+      if (ranap && !/MENUNGGU/.test(rc)) return 3;
+      if (/BLPL|PULANG|RUJUK|APS|DOA|MENINGGAL/.test(rc) && !/MENUNGGU|PROSES/.test(rc)) return 2;
+      return 1;
+    };
+    const GRUP = [[1, 'PASIEN MASIH DI IGD / PERLU TINDAK LANJUT'], [3, 'PASIEN RAWAT INAP'], [2, 'PASIEN KELUAR IGD (BLPL, RUJUK, APS, DOA)']];
+    const penuh = [], awalGrup = {};
+    GRUP.forEach(([k, j]) => { const g = d.pasien.filter((p) => kel(p) === k); if (g.length) { awalGrup[penuh.length] = j + ' (' + g.length + '):'; penuh.push(...g); } });
     penuh.forEach((p, i) => {
-      if (i === 0 && perlu.length) { out.push(''); out.push(B('PASIEN MASIH DI IGD / PERLU TINDAK LANJUT (' + perlu.length + '):')); }
-      if (i === perlu.length) { out.push(''); out.push(B('PASIEN SUDAH KELUAR IGD (' + (penuh.length - perlu.length) + '):')); }
+      if (awalGrup[i]) { out.push(''); out.push(B(awalGrup[i])); }
       const garis = (label, v) => { if (ada(v)) out.push(label + String(v).trim()); };
       const daftar = (label, v, nomor) => { const x = barisDari(v); if (!x.length) return; out.push(B(label)); x.forEach((y, j) => out.push((nomor ? (j + 1) + '. ' : '- ') + y)); };
       out.push('');
       out.push(B((i + 1) + '. ' + identitas(p)));
-      out.push([ada(p.jamDatang) && 'Datang ' + p.jamDatang, ada(p.ats) && p.ats, ada(p.triase) && p.triase].filter(Boolean).join(' · '));
+      const dtg = [ada(p.jamDatang) && 'Datang ' + p.jamDatang, ada(p.ats) && p.ats, ada(p.triase) && p.triase].filter(Boolean).join(' · ');
+      if (dtg) out.push(dtg);
       if (p.masih === true) out.push(B('Status : MASIH DI IGD') + (p.dariSebelumnya ? ' (dari shift sebelumnya)' : ''));
       else if (p.masih === false) out.push('Status : keluar IGD ' + p.jamKeluar);
       garis('DPJP : ', p.dpjp);
@@ -122,7 +133,7 @@
       const blok = (judul, baris) => { const x = baris.filter(ada); if (x.length) { out.push(B(judul)); x.forEach((y) => out.push(y)); } };
       blok('S:', [p.keluhan, ada(p.riwayat) && 'Riwayat : ' + p.riwayat, ada(p.alergi) && 'Alergi : ' + p.alergi, ada(p.perkembangan) && 'Perkembangan : ' + p.perkembangan]);
       blok('O:', [ttvDari(p), p.fisik, ada(p.lab) && 'Lab : ' + p.lab, ada(p.rad) && 'Radiologi/EKG : ' + p.rad]);
-      daftar('A:', p.diagnosis, true);
+      if (barisDari(p.diagnosis).length > 1) daftar('A:', p.diagnosis, true); else blok('A:', [barisDari(p.diagnosis)[0]]);
       blok('P:', [ada(p.pO2) && 'O2/ventilasi : ' + p.pO2, ada(p.pInfus) && 'Infus : ' + p.pInfus, ada(p.pInjeksi) && 'Injeksi : ' + p.pInjeksi,
         ada(p.pOral) && 'Oral : ' + p.pOral, ada(p.terapi) && 'Lainnya : ' + p.terapi, ada(p.tindakan) && 'Tindakan : ' + p.tindakan]);
       garis('Rencana : ', [p.rencana, p.tujuan].filter(ada).join(' — '));
@@ -131,11 +142,6 @@
       daftar('PROGRAM DPJP:', p.program);
       garis('Catatan : ', p.catatan);
     });
-    if (ringkas.length) {
-      out.push(''); out.push(B('PASIEN SUDAH KELUAR IGD (' + ringkas.length + '):'));
-      ringkas.forEach((p, i) => out.push((i + 1) + '. ' + identitas(p) + ' · ' + [ada(p.jamDatang) && 'datang ' + p.jamDatang, ada(p.ats) && p.ats,
-        ada(p.diagnosis) && barisDari(p.diagnosis).join(', '), [p.rencana, p.tujuan].filter(ada).join(' ') || '', 'keluar ' + (p.jamKeluar || '-')].filter(Boolean).join(' · ')));
-    }
     out.push('');
     out.push('Diserahkan : ' + [h.dokter, h.perawat].filter(ada).join(' / ') + '   Diterima : ' + [h.penerima, h.penerimaPerawat].filter(ada).join(' / '));
     return out.join('\n');
