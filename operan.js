@@ -27,8 +27,8 @@
       ['o2', 'Oksigen (NK/NRM … lpm)'], ['gds', 'GDS'], ['fisik', 'Pemeriksaan fisik penting', 'area', 'full'],
       ['lab', 'Laboratorium — jam: hasil (abnormal ditulis *tebal*)', 'area', 'span2'], ['rad', 'Radiologi / EKG / USG — jam: kesan', 'area', 'span2']]],
     ['A — Assessment', [['diagnosis', 'Daftar masalah / diagnosis (1 baris = 1 masalah, otomatis bernomor)', 'area', 'full']]],
-    ['P — Terapi yang sudah diberikan', [['pO2', 'O₂ / ventilasi', 'area'], ['pInfus', 'Infus / cairan', 'area'], ['pInjeksi', 'Injeksi (obat, dosis, jam)', 'area', 'span2'],
-      ['pOral', 'Oral', 'area'], ['terapi', 'Lainnya (nebul, transfusi, diet, dll.)', 'area'], ['tindakan', 'Tindakan (dari register)', 'area', 'span2']]],
+    ['P — Terapi yang sudah diberikan', [['tindakan', 'Tindakan (dari register)', 'area', 'span2'], ['pO2', 'O₂ / ventilasi', 'area'], ['terapi', 'Tindakan lain (nebul, transfusi, dll.)', 'area'],
+      ['pInfus', 'IVFD (cairan, tetesan)', 'area'], ['pInjeksi', 'Injeksi (obat, dosis, jam)', 'area'], ['pOral', 'Oral', 'area', 'span2']]],
     ['Rencana & serah terima', [['rencana', 'Rencana / disposisi', 'pilih:' + RENCANA.join('|'), 'span2'], ['tujuan', 'Kamar / RS tujuan'],
       ['target', 'Target / evaluasi (mis. MAP > 65, SpO₂ > 94%) — untuk pasien kritis', 'area', 'full'], ['followup', 'Follow up untuk shift berikutnya (1 baris = 1 tugas)', 'area', 'full'], ['program', 'Program / advis DPJP', 'area', 'full'], ['catatan', 'Catatan', 'area', 'full']]]
   ];
@@ -132,10 +132,11 @@
       const ks = barisDari(p.konsul); if (ks.length) { out.push('Raber/Konsul :'); ks.forEach((k) => out.push('  ' + k)); }
       const blok = (judul, baris) => { const x = baris.filter(ada); if (x.length) { out.push(B(judul)); x.forEach((y) => out.push(y)); } };
       blok('S:', [p.keluhan, ada(p.riwayat) && 'Riwayat : ' + p.riwayat, ada(p.alergi) && 'Alergi : ' + p.alergi, ada(p.perkembangan) && 'Perkembangan : ' + p.perkembangan]);
-      blok('O:', [ttvDari(p), p.fisik, ada(p.lab) && 'Lab : ' + p.lab, ada(p.rad) && 'Radiologi/EKG : ' + p.rad]);
+      blok('O:', [ttvDari(p) && 'TTV : ' + ttvDari(p), ada(p.fisik) && 'Pemeriksaan fisik : ' + p.fisik,
+        (ada(p.lab) || ada(p.rad)) && 'Penunjang : ' + [ada(p.lab) && 'Lab ' + p.lab, ada(p.rad) && 'Radiologi/EKG ' + p.rad].filter(Boolean).join(' | ')]);
       if (barisDari(p.diagnosis).length > 1) daftar('A:', p.diagnosis, true); else blok('A:', [barisDari(p.diagnosis)[0]]);
-      blok('P:', [ada(p.pO2) && 'O2/ventilasi : ' + p.pO2, ada(p.pInfus) && 'Infus : ' + p.pInfus, ada(p.pInjeksi) && 'Injeksi : ' + p.pInjeksi,
-        ada(p.pOral) && 'Oral : ' + p.pOral, ada(p.terapi) && 'Lainnya : ' + p.terapi, ada(p.tindakan) && 'Tindakan : ' + p.tindakan]);
+      const tdk = [p.tindakan, ada(p.pO2) && 'O2 ' + p.pO2, p.terapi].filter(ada).join('; ');
+      blok('P:', [tdk && 'Tindakan : ' + tdk, ada(p.pInfus) && 'IVFD : ' + p.pInfus, ada(p.pInjeksi) && 'Injeksi : ' + p.pInjeksi, ada(p.pOral) && 'Oral : ' + p.pOral]);
       garis('Rencana : ', [p.rencana, p.tujuan].filter(ada).join(' — '));
       daftar('TARGET / EVALUASI:', p.target);
       daftar('FOLLOW UP:', p.followup);
