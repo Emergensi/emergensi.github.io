@@ -208,18 +208,22 @@ window.IGD_LINK_GROUPS = [
         "akses": "pimpinan",
         "aksi": [
           {"label": "Buka laporan bulanan", "url": "laporan-bulanan/"},
-          {"label": "Arsip PDF & buku cakupan", "url": "laporan/folder/?f=bulanan"}
+          {"label": "Arsip PDF laporan bulanan", "url": "laporan/folder/?f=bulanan"}
         ]
       },
       {
-        "title": "Laporan Kunjungan & Cakupan IGD 2026",
-        "desc": "Klik untuk mengisi otomatis dari register: kunjungan, jaminan, lama/baru, kegawatan, tindak lanjut, 10 diagnosis & tindakan terbanyak.",
+        "title": "Laporan Kunjungan & Cakupan IGD",
+        "desc": "Cakupan layanan per bulan dari register (tahun berjalan & tahun sebelumnya): kunjungan, jaminan, kegawatan, ATS, tindak lanjut, 10 diagnosis & tindakan terbanyak.",
         "url": "cakupan/",
         "type": "Halaman",
         "tag": "page",
         "slug": "laporan-cakupan-igd",
         "localPath": "cakupan/",
-        "externalUrl": ""
+        "externalUrl": "",
+        "aksi": [
+          {"label": "Buka cakupan", "url": "cakupan/"},
+          {"label": "Arsip buku cakupan (Drive)", "url": "laporan/folder/?f=bulanan", "akses": "pimpinan"}
+        ]
       }
     ]
   },

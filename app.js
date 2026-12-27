@@ -94,7 +94,7 @@
   function linkCard(item) {
     // Kartu dengan dua tombol (mis. Suhu Ruangan: input & lihat sheet): <div>, karena tautan tidak boleh bersarang
     if (Array.isArray(item.aksi) && item.aksi.length) {
-      const tombol = item.aksi.map((x, i) => {
+      const tombol = item.aksi.filter((x) => x.akses !== 'pimpinan' || ROLE === 'pimpinan').map((x, i) => {   // tombol bertanda "pimpinan" hanya untuk Akses Pimpinan
         const h = isExternal(x.url) ? x.url : internalUrl(x.url);
         const luar = isExternal(h);
         return `<a class="card-btn ${i === 0 ? 'card-btn-utama' : ''}" href="${h}"${luar ? ' target="_blank" rel="noopener"' : ''}>${x.label} <span>${luar ? '↗' : '→'}</span></a>`;
