@@ -21,7 +21,7 @@
   <script>
   (function () {
     const API_URL = 'https://script.google.com/macros/s/AKfycbzdXDcOLMnBj5kuhINSpVRKpQ1RWwdOhXuPfEOxd11b7s9yRWVjU3f8T744OyaQgxtJUw/exec';
-    const NAMA = { kematian: 'Laporan Kematian IGD', harian: 'Laporan Harian IGD', bulanan: 'Laporan Bulanan & Cakupan IGD' };
+    const NAMA = { kematian: 'Laporan Kematian IGD', harian: 'Laporan Harian IGD', bulanan: 'Laporan Bulanan & Cakupan IGD', operan: 'Operan Jaga IGD' };
     const jenis = new URLSearchParams(location.search).get('f') || '';
     const judul = document.getElementById('flJudul'), pesan = document.getElementById('flPesan');
     if (NAMA[jenis]) judul.textContent = 'Membuka ' + NAMA[jenis] + '…';

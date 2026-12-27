@@ -133,7 +133,7 @@ window.IGD_LINK_GROUPS = [
     "items": [
       {
         "title": "Operan Jaga IGD",
-        "desc": "Laporan operan antar shift: semua pasien IGD per shift diambil dari Register, lengkapi SOAP, terapi & follow up, lalu salin ke EMR/WA.",
+        "desc": "Operan antar shift: pasien diambil dari Register, lengkapi SOAP & follow up, simpan tiap akhir shift. Tiga shift (07.00–07.00) digabung jadi satu file Word di folder Drive.",
         "url": "operan/",
         "type": "Halaman",
         "tag": "page",
@@ -141,7 +141,8 @@ window.IGD_LINK_GROUPS = [
         "localPath": "operan/",
         "externalUrl": "",
         "aksi": [
-          {"label": "Buka operan", "url": "operan/"}
+          {"label": "Buka operan", "url": "operan/"},
+          {"label": "Folder operan (Word 24 jam)", "url": "laporan/folder/?f=operan"}
         ]
       },
       {
