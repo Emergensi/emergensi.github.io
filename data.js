@@ -133,7 +133,7 @@ window.IGD_LINK_GROUPS = [
     "items": [
       {
         "title": "Operan Jaga IGD",
-        "desc": "Operan antar shift: pasien diambil dari Register, lengkapi SOAP & follow up, simpan tiap akhir shift. Tiga shift (07.00–07.00) digabung jadi satu file Word di folder Drive.",
+        "desc": "Serah terima antar shift: pasien diambil dari Register, lengkapi SOAP & follow up. Setiap simpan, Word terkirim ke Telegram dan tersimpan di Drive per hari.",
         "url": "operan/",
         "type": "Halaman",
         "tag": "page",
@@ -142,12 +142,12 @@ window.IGD_LINK_GROUPS = [
         "externalUrl": "",
         "aksi": [
           {"label": "Buka operan", "url": "operan/"},
-          {"label": "Folder operan bulan ini", "url": "laporan/folder/?f=operan"}
+          {"label": "Folder bulan ini", "url": "laporan/folder/?f=operan"}
         ]
       },
       {
         "title": "Laporan Kematian IGD",
-        "desc": "Isi laporan kematian pasien IGD (DOA & meninggal di IGD) lewat web, laporan tersimpan ke folder Drive.",
+        "desc": "Isi laporan pasien DOA dan meninggal di IGD lewat web. Laporan tersimpan otomatis di folder Drive per tahun.",
         "url": "https://script.google.com/macros/s/AKfycbw4EHXVeYZGAvkXzxntfFEU9WBmxTXO0QvXi4nV9xVq3mhKgiQ98SgKMFfLqjQfwcrYuA/exec",
         "type": "Web App",
         "tag": "page",
@@ -155,7 +155,7 @@ window.IGD_LINK_GROUPS = [
         "localPath": "",
         "externalUrl": "https://script.google.com/macros/s/AKfycbw4EHXVeYZGAvkXzxntfFEU9WBmxTXO0QvXi4nV9xVq3mhKgiQ98SgKMFfLqjQfwcrYuA/exec",
         "aksi": [
-          {"label": "Isi laporan kematian", "url": "https://script.google.com/macros/s/AKfycbw4EHXVeYZGAvkXzxntfFEU9WBmxTXO0QvXi4nV9xVq3mhKgiQ98SgKMFfLqjQfwcrYuA/exec"},
+          {"label": "Isi laporan", "url": "https://script.google.com/macros/s/AKfycbw4EHXVeYZGAvkXzxntfFEU9WBmxTXO0QvXi4nV9xVq3mhKgiQ98SgKMFfLqjQfwcrYuA/exec"},
           {"label": "Folder tahun ini", "url": "laporan/folder/?f=kematian"}
         ]
       },
@@ -215,7 +215,7 @@ window.IGD_LINK_GROUPS = [
       },
       {
         "title": "Laporan Kunjungan & Cakupan IGD",
-        "desc": "Cakupan layanan per bulan dari register (tahun berjalan & tahun sebelumnya): kunjungan, jaminan, kegawatan, ATS, tindak lanjut, 10 diagnosis & tindakan terbanyak.",
+        "desc": "Cakupan layanan per bulan dari Register: kunjungan, jaminan, kegawatan, ATS, tindak lanjut, serta 10 diagnosis & tindakan terbanyak.",
         "url": "cakupan/",
         "type": "Halaman",
         "tag": "page",
@@ -224,7 +224,7 @@ window.IGD_LINK_GROUPS = [
         "externalUrl": "",
         "aksi": [
           {"label": "Buka cakupan", "url": "cakupan/"},
-          {"label": "Arsip buku cakupan (Drive)", "url": "laporan/folder/?f=bulanan", "akses": "pimpinan"}
+          {"label": "Buku cakupan", "url": "laporan/folder/?f=cakupan"}
         ]
       }
     ]

@@ -2680,3 +2680,11 @@ button.sedang-proses { cursor: wait !important; opacity: .75; pointer-events: no
 .jd-tl-item { flex: 1 1 280px; }
 .jd-widget { margin-left: 8px; font-weight: 700; font-size: .85rem; color: #1F4E79; text-decoration: none; border: 1px solid #dbe5f0; border-radius: 12px; padding: 9px 12px; background: #fff; } .jd-widget:hover { background: #f5f9fd; }
 .w h2 .w-badge { text-transform: none; letter-spacing: 0; }
+
+/* kartu dengan beberapa tombol: tinggi seragam, tombol rata bawah & selebar kartu */
+.link-card-ganda { display: flex; flex-direction: column; }
+.link-card-ganda .card-top { flex: 1 1 auto; }
+.link-card-ganda .card-btns { margin-top: auto; padding-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.link-card-ganda .card-btn { justify-content: center; text-align: center; padding: 9px 10px; font-size: .86rem; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.link-card-ganda .card-btns .card-btn:only-child { grid-column: 1 / -1; }
+.link-card-ganda p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }

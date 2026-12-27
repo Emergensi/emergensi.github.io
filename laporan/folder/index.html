@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#b91c1c" />
   <link rel="icon" href="../../assets/favicon.ico" sizes="any" />
   <title>Membuka folder laporan — Emergency Unit SGH</title>
-  <link rel="stylesheet" href="../../style.css?v=20261022220015" />
+  <link rel="stylesheet" href="../../style.css?v=20261227k4" />
   <script src="../../auth.js"></script>
   <script>window.IGDAuth.requireAuth();</script>
   <style>.fl-box{max-width:520px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;text-align:center}.fl-box p{color:var(--muted)}.fl-box a{font-weight:800}</style>
@@ -21,7 +21,7 @@
   <script>
   (function () {
     const API_URL = 'https://script.google.com/macros/s/AKfycbzdXDcOLMnBj5kuhINSpVRKpQ1RWwdOhXuPfEOxd11b7s9yRWVjU3f8T744OyaQgxtJUw/exec';
-    const NAMA = { kematian: 'Laporan Kematian IGD', harian: 'Laporan Harian IGD', bulanan: 'Laporan Bulanan & Cakupan IGD', operan: 'Operan Jaga IGD' };
+    const NAMA = { kematian: 'Laporan Kematian IGD', harian: 'Laporan Harian IGD', bulanan: 'Laporan Bulanan & Cakupan IGD', operan: 'Operan Jaga IGD', cakupan: 'Buku Cakupan IGD' };
     const jenis = new URLSearchParams(location.search).get('f') || '';
     const judul = document.getElementById('flJudul'), pesan = document.getElementById('flPesan');
     if (NAMA[jenis]) judul.textContent = 'Membuka ' + NAMA[jenis] + '…';
