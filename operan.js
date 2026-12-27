@@ -153,14 +153,14 @@
     const t = token();
     if (!t) { $('opLogin').hidden = false; status('Masukkan password IGD untuk menyimpan operan.'); return false; }
     if (!d.h.tanggal || !d.h.shift) { status('Isi tanggal & shift dulu.'); return false; }
-    if (!diam) status('Menyimpan operan shift ' + d.h.shift.toLowerCase() + ' & memperbarui Word 24 jam… (±20 detik)');
+    if (!diam) status('Menyimpan operan shift ' + d.h.shift.toLowerCase() + ', membuat Word & mengirim ke Telegram… (±30–40 detik)');
     try {
       const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ aksi: 'operanSimpan', token: t, tanggal: d.h.tanggal, shift: d.h.shift, data: d }) });
       const x = JSON.parse(await r.text());
       if (x.error) throw new Error(x.error === 'aksi tidak dikenal' ? 'Apps Script belum diperbarui.' : x.error);
       d.disimpan = x.disimpan; simpan();
-      status('✅ Operan shift ' + d.h.shift.toLowerCase() + ' ' + d.h.tanggal.split('-').reverse().join('/') + ' tersimpan (' + x.disimpan + ')' + (x.word ? ' · Word 24 jam diperbarui di Drive (Operan Jaga IGD).' : '.'));
+      status('✅ Operan shift ' + d.h.shift.toLowerCase() + ' ' + d.h.tanggal.split('-').reverse().join('/') + ' tersimpan (' + x.disimpan + ')' + (x.terkirim ? ' · 📨 Word shift terkirim ke ' + x.terkirim + ' penerima Telegram' : '') + (x.word ? ' · Word 24 jam diperbarui di Drive.' : '.'));
       return true;
     } catch (e) { status('Gagal menyimpan: ' + e.message); return false; }
   }
@@ -322,11 +322,10 @@
   $('opWord').addEventListener('click', word24);
   let tungguKirim = false;
   $('opKirim').addEventListener('click', async () => {
-    if (!tungguKirim) { tungguKirim = true; status('Tekan "Kirim ke Telegram" sekali lagi untuk menyimpan & mengirim Word operan ke Telegram pimpinan.'); setTimeout(() => { tungguKirim = false; }, 4000); return; }
+    if (!tungguKirim) { tungguKirim = true; status('Tekan "Kirim ulang ke Telegram" sekali lagi untuk mengirim ulang Word shift ini (tanpa menyimpan).'); setTimeout(() => { tungguKirim = false; }, 4000); return; }
     tungguKirim = false;
-    status('Menyimpan & mengirim Word operan ke Telegram… (±30 detik)');
+    status('Mengirim ulang Word operan shift ini ke Telegram… (±20 detik)');
     try {
-      if (d.pasien.length && !(await simpanServer(true))) return;
       const x = await api('aksi=operanKirim&tanggal=' + d.h.tanggal + '&shift=' + d.h.shift);
       status(x.ok ? '📨 Word operan terkirim ke ' + x.terkirim + ' penerima Telegram.' : 'Belum ada operan tersimpan untuk dikirim.');
     } catch (e) { status('Gagal: ' + e.message); }
