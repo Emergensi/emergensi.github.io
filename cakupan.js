@@ -1,4 +1,21 @@
 // Laporan Kunjungan & Cakupan IGD (staf & pimpinan): perbarui tab "Cakupan IGD <tahun>" di register lalu tampilkan ringkasan bulan terpilih.
+// Menyiapkan kolom baru (ATS, APS terpisah, cara masuk rinci) — tetap jalan untuk data lama
+function olah(o) {
+  const L = o.lanjut, baru = L.APS != null;
+  const lanjutJudul = ['Rawat inap', 'Rujuk', 'Pulang'].concat(baru ? ['APS'] : [], ['DOA', 'Meninggal'], baru && L.BELUM ? ['Belum diisi'] : []);
+  const lanjutIsi = [L.RANAP, L.RUJUK, L.PULANG].concat(baru ? [L.APS] : [], [L.DOA, L.MENINGGAL], baru && L.BELUM ? [L.BELUM] : []);
+  const rinci = o.ambulansRs != null;
+  const masukJudul = rinci ? ['Rujukan', 'Diantar polisi', 'Ambulans RS SGH', 'PSC 119', 'Ambulans swasta/relawan'] : ['Rujukan', 'Ambulans swasta', 'Diantar polisi'];
+  const pol = o.polisi == null ? '-' : o.polisi;
+  const masukIsi = rinci ? [o.rujukan, pol, o.ambulansRs, o.psc, o.ambulans] : [o.rujukan, o.ambulans, pol];
+  let ats = null;
+  if (o.ats && [1, 2, 3, 4, 5].some(k => o.ats[k])) {
+    ats = { n: [1, 2, 3, 4, 5].map(k => o.ats[k] || 0),
+      tepat: [1, 2, 3, 4, 5].map(k => { const t = (o.atsTepat || {})[k]; return t && t[1] ? Math.round(t[0] / t[1] * 100) + '%' : '-'; }) };
+  }
+  return { ats, lanjutJudul, lanjutIsi, masukJudul, masukIsi };
+}
+
 (function () {
   const API_URL = 'https://script.google.com/macros/s/AKfycbzdXDcOLMnBj5kuhINSpVRKpQ1RWwdOhXuPfEOxd11b7s9yRWVjU3f8T744OyaQgxtJUw/exec';
   const $ = (id) => document.getElementById(id);
@@ -49,6 +66,7 @@
     const o = r.data;
     if (!o.aktif || !o.jumlah) { $('ckHasil').innerHTML = `<p class="pt-sub">Belum ada kunjungan di ${esc(r.namaBulan)} ${r.tahun}.</p>`; return; }
     const j = o.jaminan, T = o.triase, L = o.lanjut, I = o.indikasi;
+    const { ats, lanjutJudul, lanjutIsi, masukJudul, masukIsi } = olah(o);
     const kegawatan = o.triaseTercatat
       ? tabel(['Merah', 'Kuning', 'Hijau', 'Hitam', 'Belum ditriase'], [tr([T.MERAH, T.KUNING, T.HIJAU, T.HITAM, o.belumTriase])], 'ck-rata')
       : `<p class="pt-sub">Belum tercatat (kolom triase diisi sejak ${esc(r.triaseMulai)}).</p>`;
@@ -65,13 +83,15 @@
         <div><b>${pct(o.lama, o.jumlah)}</b><span>pasien lama (${o.lama})</span></div>
       </div>
       <div class="lb-grid">
-        <section class="lb-kartu"><h3>Proporsi jaminan</h3>${tabel(['Umum', 'BPJS', 'Asuransi lain', 'JR'], [tr([j.UMUM, j.BPJS, j.ASURANSI, j.JR]), tr([pct(j.UMUM, o.jumlah), pct(j.BPJS, o.jumlah), pct(j.ASURANSI, o.jumlah), pct(j.JR, o.jumlah)])], 'ck-rata')}</section>
+        <section class="lb-kartu"><h3>Proporsi jaminan</h3>${tabel(['Umum', 'BPJS Kes', 'BPJS TK', 'Asuransi lain', 'JR'], [tr([j.UMUM, j.BPJS, j.BPJSTK || 0, j.ASURANSI, j.JR]), tr([pct(j.UMUM, o.jumlah), pct(j.BPJS, o.jumlah), pct(j.BPJSTK || 0, o.jumlah), pct(j.ASURANSI, o.jumlah), pct(j.JR, o.jumlah)])], 'ck-rata')}</section>
         <section class="lb-kartu"><h3>Tingkat kegawatan</h3>${kegawatan}</section>
-        <section class="lb-kartu"><h3>Tindak lanjut pasien</h3>${tabel(['Rawat inap', 'Rujuk', 'Pulang', 'DOA', 'Meninggal'], [tr([L.RANAP, L.RUJUK, L.PULANG, L.DOA, L.MENINGGAL])], 'ck-rata')}
-          <p class="pt-sub">Pulang termasuk APS: ${o.aps} pasien.</p></section>
+        ${ats ? `<section class="lb-kartu"><h3>Triase ATS &amp; ketepatan waktu tanggap</h3>${tabel(['', 'ATS 1', 'ATS 2', 'ATS 3', 'ATS 4', 'ATS 5', 'Belum'], [tr(['Jumlah'].concat(ats.n, [o.atsBelum || 0])), tr(['Tepat waktu'].concat(ats.tepat, ['']))], 'ck-rata')}
+          <p class="pt-sub">Batas waktu: ATS 1 segera · ATS 2 ≤10 mnt · ATS 3 ≤30 mnt · ATS 4 ≤60 mnt · ATS 5 ≤120 mnt (jam datang → ditangani dokter).</p></section>` : ''}
+        <section class="lb-kartu"><h3>Tindak lanjut pasien</h3>${tabel(lanjutJudul, [tr(lanjutIsi)], 'ck-rata')}
+          <p class="pt-sub">Rawat inap termasuk ruang operasi. APS = pulang atas permintaan sendiri.</p></section>
         <section class="lb-kartu"><h3>Indikasi rujuk eksternal &amp; cara masuk</h3>
           ${tabel(['Fasilitas', 'Kompetensi', 'Jaminan', 'APS'], [tr([I.FASILITAS, I.KOMPETENSI, I.JAMINAN, o.aps])], 'ck-rata')}${daftarKet(o.ketRujuk)}
-          ${tabel(['Rujukan', 'Ambulans swasta', 'Diantar polisi'], [tr([o.rujukan, o.ambulans, o.polisi == null ? '<small>-</small>' : o.polisi])], 'ck-rata')}${daftarKet(o.ketMasuk)}</section>
+          ${tabel(masukJudul, [tr(masukIsi)], 'ck-rata')}${daftarKet(o.ketMasuk)}</section>
         ${top('10 diagnosis terbanyak', o.dx)}
         ${top('10 tindakan terbanyak', o.tindakan)}
         ${top('Tindakan elektromedis', o.elektro)}
@@ -91,6 +111,7 @@
   function pdfCakupan(r, hal) {
     const PDF = window.jspdf.jsPDF;
       const o = r.data, j = o.jaminan, T = o.triase, L = o.lanjut, I = o.indikasi;
+      const { ats, lanjutJudul, lanjutIsi, masukJudul, masukIsi } = olah(o);
       const W = 210, H = 297, M = 10, KAKI = 8, JARAK = 5, PAD = 4;
       const KOL = (W - 2 * M - JARAK) / 2;
       const KREM = [245, 243, 238], KARTU = [251, 250, 247], GARIS = [221, 216, 206], BARIS = [228, 223, 213];
@@ -141,19 +162,22 @@
 
         // isi tiap kartu: fungsi (doc, x, y, lebar) -> y akhir
         const kartu = [
-          ['Proporsi jaminan', (d, x, y, w) => tabel(d, x, y, w, ['Umum', 'BPJS', 'Asuransi lain', 'JR'],
-            [[j.UMUM, j.BPJS, j.ASURANSI, j.JR], [pct(j.UMUM, o.jumlah), pct(j.BPJS, o.jumlah), pct(j.ASURANSI, o.jumlah), pct(j.JR, o.jumlah)]],
-            { columnStyles: tengah(4), didParseCell: tebalBaris0 })],
+          ['Proporsi jaminan', (d, x, y, w) => tabel(d, x, y, w, ['Umum', 'BPJS Kes', 'BPJS TK', 'Asuransi lain', 'JR'],
+            [[j.UMUM, j.BPJS, j.BPJSTK || 0, j.ASURANSI, j.JR], [pct(j.UMUM, o.jumlah), pct(j.BPJS, o.jumlah), pct(j.BPJSTK || 0, o.jumlah), pct(j.ASURANSI, o.jumlah), pct(j.JR, o.jumlah)]],
+            { columnStyles: tengah(5), didParseCell: tebalBaris0 })],
           ['Tingkat kegawatan', (d, x, y, w) => o.triaseTercatat
             ? tabel(d, x, y, w, ['Merah', 'Kuning', 'Hijau', 'Hitam', 'Belum ditriase'], [[T.MERAH, T.KUNING, T.HIJAU, T.HITAM, o.belumTriase]], { columnStyles: tengah(5), didParseCell: tebalBaris0 })
             : catatan(d, x, y, w, 'Belum tercatat (kolom triase diisi sejak ' + r.triaseMulai + ').')],
+          ...(ats ? [['Triase ATS & ketepatan waktu tanggap', (d, x, y, w) => {
+            y = tabel(d, x, y, w, ['', 'ATS 1', 'ATS 2', 'ATS 3', 'ATS 4', 'ATS 5', 'Belum'], [['Jumlah'].concat(ats.n, [o.atsBelum || 0]), ['Tepat waktu'].concat(ats.tepat, [''])], { columnStyles: tengah(7), didParseCell: tebalBaris0 });
+            return catatan(d, x, y + 1, w, 'Batas: ATS 1 segera, ATS 2 ≤10, ATS 3 ≤30, ATS 4 ≤60, ATS 5 ≤120 menit.'); }]] : []),
           ['Tindak lanjut pasien', (d, x, y, w) => {
-            y = tabel(d, x, y, w, ['Rawat inap', 'Rujuk', 'Pulang', 'DOA', 'Meninggal'], [[L.RANAP, L.RUJUK, L.PULANG, L.DOA, L.MENINGGAL]], { columnStyles: tengah(5), didParseCell: tebalBaris0 });
-            return catatan(d, x, y + 1, w, 'Pulang termasuk APS: ' + o.aps + ' pasien.'); }],
+            y = tabel(d, x, y, w, lanjutJudul, [lanjutIsi], { columnStyles: tengah(lanjutJudul.length), didParseCell: tebalBaris0 });
+            return catatan(d, x, y + 1, w, 'Rawat inap termasuk ruang operasi. APS = pulang atas permintaan sendiri.'); }],
           ['Indikasi rujuk eksternal & cara masuk', (d, x, y, w) => {
             y = tabel(d, x, y, w, ['Fasilitas', 'Kompetensi', 'Jaminan', 'APS'], [[I.FASILITAS, I.KOMPETENSI, I.JAMINAN, o.aps]], { columnStyles: tengah(4), didParseCell: tebalBaris0 });
             y = butir(d, x, y + 1, w, o.ketRujuk) + 1;
-            y = tabel(d, x, y, w, ['Rujukan', 'Ambulans swasta', 'Diantar polisi'], [[o.rujukan, o.ambulans, angka(o.polisi)]], { columnStyles: tengah(3), didParseCell: tebalBaris0 });
+            y = tabel(d, x, y, w, masukJudul, [masukIsi.map(v => typeof v === 'number' ? v : angka(o.polisi))], { columnStyles: tengah(masukJudul.length), didParseCell: tebalBaris0 });
             return butir(d, x, y + 1, w, o.ketMasuk); }],
           ['10 diagnosis terbanyak', top10(o.dx)],
           ['10 tindakan terbanyak', top10(o.tindakan)],
