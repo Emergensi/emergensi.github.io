@@ -41,6 +41,7 @@
     .op-hasil{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:520px;overflow:auto}
     .op-ket{font-size:.85rem;color:var(--muted);margin:6px 0 0}
     .op-tag{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;vertical-align:middle}.op-tag.masih{background:#fee2e2;color:#b91c1c}.op-tag.keluar{background:#dcfce7;color:#047857}.op-tag.lama{background:#fef3c7;color:#b45309}
+    #opLogin:not([hidden]){display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
     .op-kosong{color:var(--muted);text-align:center;padding:18px;border:1px dashed var(--line);border-radius:14px}
     @media (max-width:760px){.op-rekap{grid-template-columns:repeat(4,1fr)}.op-f.span2{grid-column:1/-1}}
     @media print{
@@ -84,7 +85,7 @@
           <button type="button" class="op-btn hapus" id="opBaru">🗑 Operan baru</button>
           <span class="op-status" id="opStatus"></span>
         </div>
-        <form class="op-kartu op-edit" id="opLogin" hidden style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <form class="op-kartu op-edit" id="opLogin" hidden>
           <label class="op-f" style="min-width:240px"><span>Password IGD (untuk ambil data Register)</span><input type="password" id="opPass" autocomplete="current-password" placeholder="Password staf / pimpinan"></label>
           <button type="submit" class="op-btn utama">Masuk</button>
           <span class="op-ket" style="margin:0">Password sama dengan yang dipakai di Input Register. Data pasien hanya ditampilkan setelah login.</span>
