@@ -97,10 +97,10 @@
           <div class="op-grid">
             <label class="op-f"><span>Tanggal mulai shift</span><input type="date" data-h="tanggal"></label>
             <label class="op-f"><span>Shift</span><select data-h="shift"><option value="PAGI">Pagi (07–14)</option><option value="SIANG">Siang (14–21)</option><option value="MALAM">Malam (21–07)</option></select></label>
-            <label class="op-f"><span>Dokter jaga</span><input data-h="dokter" placeholder="dr. …"></label>
-            <label class="op-f"><span>Perawat / Karu jaga</span><input data-h="perawat" placeholder="Ns. …"></label>
-            <label class="op-f"><span>Diterima dokter</span><input data-h="penerima" placeholder="dr. … (shift berikutnya)"></label>
-            <label class="op-f"><span>Diterima perawat</span><input data-h="penerimaPerawat" placeholder="Ns. …"></label>
+            <label class="op-f"><span>Dokter jaga</span><input data-h="dokter" placeholder="otomatis dari jadwal"></label>
+            <label class="op-f"><span>Perawat jaga</span><input data-h="perawat" placeholder="otomatis dari jadwal"></label>
+            <label class="op-f"><span>Diterima dokter</span><input data-h="penerima" placeholder="otomatis: jaga shift berikutnya"></label>
+            <label class="op-f"><span>Diterima perawat</span><input data-h="penerimaPerawat" placeholder="otomatis: jaga shift berikutnya"></label>
           </div>
           <div class="op-sub">Rekap kunjungan shift</div>
           <div class="op-rekap">
@@ -137,6 +137,6 @@
 
   <script src="../data.js?v=20261227op"></script>
   <script src="../app.js?v=20261227lp"></script>
-  <script src="../operan.js?v=20261227d"></script>
+  <script src="../operan.js?v=20261227e"></script>
 </body>
 </html>

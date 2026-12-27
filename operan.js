@@ -141,14 +141,14 @@
     const t = token();
     if (!t) { $('opLogin').hidden = false; status('Masukkan password IGD untuk menyimpan operan.'); return false; }
     if (!d.h.tanggal || !d.h.shift) { status('Isi tanggal & shift dulu.'); return false; }
-    if (!diam) status('Menyimpan operan shift ' + d.h.shift.toLowerCase() + '…');
+    if (!diam) status('Menyimpan operan shift ' + d.h.shift.toLowerCase() + ' & memperbarui Word 24 jam… (±20 detik)');
     try {
       const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ aksi: 'operanSimpan', token: t, tanggal: d.h.tanggal, shift: d.h.shift, data: d }) });
       const x = JSON.parse(await r.text());
       if (x.error) throw new Error(x.error === 'aksi tidak dikenal' ? 'Apps Script belum diperbarui.' : x.error);
       d.disimpan = x.disimpan; simpan();
-      status('✅ Operan shift ' + d.h.shift.toLowerCase() + ' ' + d.h.tanggal.split('-').reverse().join('/') + ' tersimpan (' + x.disimpan + ').');
+      status('✅ Operan shift ' + d.h.shift.toLowerCase() + ' ' + d.h.tanggal.split('-').reverse().join('/') + ' tersimpan (' + x.disimpan + ')' + (x.word ? ' · Word 24 jam diperbarui di Drive (Operan Jaga IGD).' : '.'));
       return true;
     } catch (e) { status('Gagal menyimpan: ' + e.message); return false; }
   }
@@ -193,6 +193,33 @@
   }
   let mode24 = false;
 
+  // Petugas jaga & penerima diisi otomatis dari jadwal dokter/perawat (kolom yang masih kosong saja)
+  const SHIFT_JADWAL = { PAGI: 'Pagi', SIANG: 'Siang', MALAM: 'Malam' };
+  const jadwalCache = {};
+  async function jadwal(tgl) {
+    if (!jadwalCache[tgl]) jadwalCache[tgl] = fetch(API_URL + '?aksi=jadwal&tanggal=' + tgl).then((r) => r.json()).catch(() => null);
+    return jadwalCache[tgl];
+  }
+  const namaShift = (j, jenis, shift) => ((j && j[jenis] && j[jenis].orang) || [])
+    .filter((o) => o.tugas.some((t) => t.shift === shift && (!t.tempat || t.tempat === 'IGD'))).map((o) => o.nama.replace(/\s+/g, ' ').trim());
+  async function isiPetugas() {
+    const tgl = d.h.tanggal, sh = d.h.shift;
+    if (!tgl || !SHIFT_JADWAL[sh]) return;
+    const urut = ['PAGI', 'SIANG', 'MALAM'], i = urut.indexOf(sh);
+    const besok = (() => { const x = new Date(tgl + 'T12:00:00'); x.setDate(x.getDate() + 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); })();
+    const [jIni, jLanjut] = await Promise.all([jadwal(tgl), jadwal(i === 2 ? besok : tgl)]);
+    const lanjut = SHIFT_JADWAL[urut[(i + 1) % 3]];
+    const isi = {
+      dokter: namaShift(jIni, 'dokter', SHIFT_JADWAL[sh]).join(', '),
+      perawat: namaShift(jIni, 'perawat', SHIFT_JADWAL[sh]).join(', '),
+      penerima: namaShift(jLanjut, 'dokter', lanjut).join(', '),
+      penerimaPerawat: namaShift(jLanjut, 'perawat', lanjut).join(', ')
+    };
+    let ada = false;
+    Object.keys(isi).forEach((k) => { if (!d.h[k] && isi[k]) { d.h[k] = isi[k]; ada = true; } });
+    if (ada) { simpan(); isiHeader(); gambarHasil(); }
+  }
+
   /* ---------- aksi ---------- */
   async function ambil() {
     const t = token();
@@ -222,7 +249,7 @@
           : /RAWAT|RANAP/.test(q.rencana) ? 'Rawat inap — menunggu kamar' : /RUJUK/.test(q.rencana) ? 'Rujuk — menunggu balasan RS' : /OPERASI/.test(q.rencana) ? 'Ruang operasi / menunggu jadwal OK' : q.rencana;
         if (!d.h.dokter && q.dokter) d.h.dokter = q.dokter;
       });
-      simpan(); isiHeader(); gambarPasien(); gambarHasil();
+      simpan(); isiHeader(); gambarPasien(); gambarHasil(); isiPetugas();
       status('Shift ' + x.shiftNama.toLowerCase() + ' ' + x.mulai + '–' + x.akhir + ' · ' + x.rekap.total + ' pasien datang, ' + x.rekap.masih + ' masih di IGD' + (baru ? ' · ' + baru + ' baru ditambahkan' : '') + (tersimpan ? ' · memuat operan tersimpan (' + tersimpan + ')' : '') + ' · ' + x.dibuat);
     } catch (e) { status('Gagal mengambil data. Periksa koneksi lalu coba lagi.'); }
   }
@@ -298,6 +325,7 @@
     } catch (err) { status('Gagal terhubung ke server. Coba lagi.'); }
   });
 
-  isiHeader(); gambarPasien(); gambarHasil();
+  isiHeader(); gambarPasien(); gambarHasil(); isiPetugas();
+  document.querySelectorAll('[data-h="tanggal"],[data-h="shift"]').forEach((el) => el.addEventListener('change', () => { ['dokter', 'perawat', 'penerima', 'penerimaPerawat'].forEach((k) => { d.h[k] = ''; }); isiPetugas(); }));
   if (!token()) { $('opLogin').hidden = false; status('Isian manual tetap bisa; untuk mengambil data dari Register masukkan password IGD.'); }
 })();
