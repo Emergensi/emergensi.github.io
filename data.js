@@ -156,7 +156,7 @@ window.IGD_LINK_GROUPS = [
         "externalUrl": "https://script.google.com/macros/s/AKfycbw4EHXVeYZGAvkXzxntfFEU9WBmxTXO0QvXi4nV9xVq3mhKgiQ98SgKMFfLqjQfwcrYuA/exec",
         "aksi": [
           {"label": "Isi laporan kematian", "url": "https://script.google.com/macros/s/AKfycbw4EHXVeYZGAvkXzxntfFEU9WBmxTXO0QvXi4nV9xVq3mhKgiQ98SgKMFfLqjQfwcrYuA/exec"},
-          {"label": "Lihat folder", "url": "laporan/folder/?f=kematian"}
+          {"label": "Folder tahun ini", "url": "laporan/folder/?f=kematian"}
         ]
       },
       {
