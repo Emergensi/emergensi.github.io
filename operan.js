@@ -71,7 +71,7 @@
     }
     root.innerHTML = d.pasien.map((p, i) => `
       <div class="op-kartu op-edit op-pasien ${p.ats ? 'ats' + String(p.ats).replace(/\D/g, '') : ''}">
-        <div class="op-ph"><div><b>${i + 1}. ${esc(p.nama || 'Pasien baru')}</b><small>${esc([p.umur && p.umur + ' th', p.jaminan, p.rm && 'RM ' + p.rm, p.jamDatang && 'datang ' + p.jamDatang].filter(Boolean).join(' · '))}${p.baris ? ' · register baris ' + p.baris : ''}</small></div>
+        <div class="op-ph"><div><b>${i + 1}. ${esc(p.nama || 'Pasien baru')}</b> ${p.masih === true ? '<span class="op-tag masih">Masih di IGD</span>' : p.masih === false ? '<span class="op-tag keluar">Keluar ' + esc(p.jamKeluar) + '</span>' : ''}${p.dariSebelumnya ? ' <span class="op-tag lama">dari shift sebelumnya</span>' : ''}<small>${esc([p.umur && p.umur + ' th', p.jaminan, p.rm && 'RM ' + p.rm, p.jamDatang && 'datang ' + p.jamDatang].filter(Boolean).join(' · '))}${p.baris ? ' · register baris ' + p.baris : ''}</small></div>
           <span style="display:flex;gap:6px"><button type="button" class="op-btn kecil" data-naik="${i}" title="Naikkan">↑</button><button type="button" class="op-btn kecil hapus" data-hapus="${i}">Hapus</button></span></div>
         ${BAGIAN.map(([judul, f]) => `<div class="op-sub">${esc(judul)}</div><div class="op-grid ${judul.startsWith('S') || judul.startsWith('P') || judul.startsWith('A') ? 'lebar' : ''}">${f.map((x) => medan(p, i, x)).join('')}</div>`).join('')}
       </div>`).join('');
@@ -89,10 +89,10 @@
     out.push('');
     out.push('Kunjungan shift : ' + n('total'));
     out.push('Rawat inap : ' + n('ranap') + ' | Rujuk : ' + n('rujuk') + ' | Pulang : ' + n('pulang') + ' | APS : ' + n('aps') + ' | Meninggal/DOA : ' + n('meninggal'));
-    out.push(B('Masih di IGD : ' + (r.masih === '' || r.masih == null ? d.pasien.length : r.masih)));
+    out.push(B('Masih di IGD : ' + (r.masih === '' || r.masih == null ? d.pasien.filter((p) => p.masih !== false).length : r.masih)));
     if (h.catatanShift) { out.push(''); out.push(B('CATATAN SHIFT')); out.push(h.catatanShift); }
 
-    if (d.pasien.length) { out.push(''); out.push(B('PASIEN DI IGD:')); }
+    if (d.pasien.length) { out.push(''); out.push(B('PASIEN IGD SHIFT ' + (h.shift || '') + ':')); }
     d.pasien.forEach((p, i) => {
       const garis = (label, v) => { if (String(v || '').trim()) out.push(label + String(v).trim()); };
       const daftar = (label, v) => {
@@ -104,6 +104,8 @@
       out.push('');
       out.push(B((i + 1) + '. ' + [p.nama, p.umur && (/\D/.test(p.umur) ? p.umur : p.umur + ' TH'), p.jaminan, p.rm].filter(Boolean).join(' / ')));
       out.push([p.jamDatang && 'Datang ' + p.jamDatang, p.ats, p.triase].filter(Boolean).join(' · '));
+      if (p.masih === true) out.push(B('Status : MASIH DI IGD') + (p.dariSebelumnya ? ' (dari shift sebelumnya)' : ''));
+      else if (p.masih === false) out.push('Status : keluar IGD ' + p.jamKeluar);
       garis('DPJP : ', p.dpjp);
       garis('Raber/Konsul : ', p.konsul && p.konsul.replace(/\n+/g, '; '));
       const blok = (judul, baris) => { const x = baris.filter((y) => String(y || '').trim()); if (x.length) { out.push(B(judul)); x.forEach((y) => out.push(y)); } };
@@ -130,10 +132,13 @@
     if (!t) { status('Ambil dari Register perlu login dengan password IGD (menu Keluar → masuk lagi sebagai staf/pimpinan).'); return; }
     status('Mengambil data dari Register…');
     try {
-      const res = await fetch(API_URL + '?aksi=operan&token=' + encodeURIComponent(t));
+      const kode = String(d.h.shift || '').toLowerCase();
+      const sumber = (d.h.tanggal || '') + '|' + kode;
+      if (d.sumber && d.sumber !== sumber) d.pasien = d.pasien.filter((p) => !p.baris);   // ganti shift: pasien register shift lain dibuang
+      const res = await fetch(API_URL + '?aksi=operan&token=' + encodeURIComponent(t) + (d.h.tanggal && kode ? '&tanggal=' + d.h.tanggal + '&shift=' + kode : ''));
       const x = await res.json();
       if (x.error) { status(x.error); return; }
-      d.h.shift = x.shiftNama; d.h.tanggal = x.tanggal;
+      d.h.shift = x.shiftNama; d.h.tanggal = x.tanggal; d.sumber = x.tanggal + '|' + x.shift;
       d.r = Object.assign({}, x.rekap);
       let baru = 0;
       x.pasien.forEach((q) => {
@@ -144,11 +149,13 @@
           dpjp: q.dpjp, diagnosis: q.diagnosis, tindakan: q.tindakan, tujuan: q.ruang || q.rsRujukan, catatan: q.catatan,
           keluhan: [q.kll === 'KLL' ? 'KLL' : '', q.caraDatang === 'RUJUKAN' && q.rujukanDari ? 'Rujukan dari ' + q.rujukanDari : ''].filter(Boolean).join('. ') };
         Object.keys(isi).forEach((k) => { if (!p[k] && isi[k]) p[k] = isi[k]; });
-        if (!p.rencana && q.rencana) p.rencana = /RAWAT|RANAP/.test(q.rencana) ? 'Rawat inap — menunggu kamar' : /RUJUK/.test(q.rencana) ? 'Rujuk — menunggu balasan RS' : /OPERASI/.test(q.rencana) ? 'Ruang operasi / menunggu jadwal OK' : q.rencana;
+        p.masih = q.masihDiIgd; p.jamKeluar = q.jamKeluar; p.dariSebelumnya = q.dariShiftSebelumnya;   // status selalu diperbarui
+        if (!p.rencana && q.rencana) p.rencana = !q.masihDiIgd ? q.rencana
+          : /RAWAT|RANAP/.test(q.rencana) ? 'Rawat inap — menunggu kamar' : /RUJUK/.test(q.rencana) ? 'Rujuk — menunggu balasan RS' : /OPERASI/.test(q.rencana) ? 'Ruang operasi / menunggu jadwal OK' : q.rencana;
         if (!d.h.dokter && q.dokter) d.h.dokter = q.dokter;
       });
       simpan(); isiHeader(); gambarPasien(); gambarHasil();
-      status('Shift ' + x.shiftNama.toLowerCase() + ' sejak ' + x.mulai + ' · ' + x.pasien.length + ' pasien masih di IGD' + (baru ? ' (' + baru + ' baru ditambahkan)' : '') + ' · ' + x.dibuat);
+      status('Shift ' + x.shiftNama.toLowerCase() + ' ' + x.mulai + '–' + x.akhir + ' · ' + x.rekap.total + ' pasien datang, ' + x.rekap.masih + ' masih di IGD' + (baru ? ' · ' + baru + ' baru ditambahkan' : '') + ' · ' + x.dibuat);
     } catch (e) { status('Gagal mengambil data. Periksa koneksi lalu coba lagi.'); }
   }
 

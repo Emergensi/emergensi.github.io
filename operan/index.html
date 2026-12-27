@@ -40,6 +40,7 @@
     .op-sub{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#b91c1c;margin:14px 0 6px}
     .op-hasil{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:520px;overflow:auto}
     .op-ket{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+    .op-tag{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;vertical-align:middle}.op-tag.masih{background:#fee2e2;color:#b91c1c}.op-tag.keluar{background:#dcfce7;color:#047857}.op-tag.lama{background:#fef3c7;color:#b45309}
     .op-kosong{color:var(--muted);text-align:center;padding:18px;border:1px dashed var(--line);border-radius:14px}
     @media (max-width:760px){.op-rekap{grid-template-columns:repeat(4,1fr)}.op-f.span2{grid-column:1/-1}}
     @media print{
@@ -71,7 +72,7 @@
           <span class="page-big-icon" id="pageIcon">🔁</span>
           <div><span class="eyebrow"><span></span> OPERASIONAL</span><h1 id="pageTitle">Operan Jaga IGD</h1></div>
         </div>
-        <p id="pageSubtitle">Laporan operan antar shift untuk pasien yang masih di IGD. Ambil data dari Register, lengkapi SOAP, terapi, dan follow up, lalu salin ke EMR atau WhatsApp.</p>
+        <p id="pageSubtitle">Laporan operan antar shift untuk semua pasien yang masuk IGD di shift itu (dan pasien shift sebelumnya yang masih di IGD). Pilih tanggal & shift, ambil dari Register, lengkapi SOAP dan follow up, lalu salin ke EMR atau WhatsApp.</p>
       </section>
     </header>
 
@@ -87,7 +88,7 @@
         <div class="op-kartu op-edit">
           <h3>Shift &amp; petugas</h3>
           <div class="op-grid">
-            <label class="op-f"><span>Tanggal</span><input type="date" data-h="tanggal"></label>
+            <label class="op-f"><span>Tanggal mulai shift</span><input type="date" data-h="tanggal"></label>
             <label class="op-f"><span>Shift</span><select data-h="shift"><option value="PAGI">Pagi (07–14)</option><option value="SIANG">Siang (14–21)</option><option value="MALAM">Malam (21–07)</option></select></label>
             <label class="op-f"><span>Dokter jaga</span><input data-h="dokter" placeholder="dr. …"></label>
             <label class="op-f"><span>Perawat / Karu jaga</span><input data-h="perawat" placeholder="Ns. …"></label>
@@ -127,6 +128,6 @@
 
   <script src="../data.js?v=20261227op"></script>
   <script src="../app.js?v=20261022220015"></script>
-  <script src="../operan.js?v=20261227"></script>
+  <script src="../operan.js?v=20261227b"></script>
 </body>
 </html>

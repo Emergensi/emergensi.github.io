@@ -10,7 +10,7 @@ window.IGD_LINK_GROUPS = [
     "items": [
       {
         "title": "Operan Jaga IGD",
-        "desc": "Laporan operan antar shift: pasien yang masih di IGD diambil dari Register, lengkapi SOAP, terapi & follow up, lalu salin ke EMR/WA.",
+        "desc": "Laporan operan antar shift: semua pasien IGD per shift diambil dari Register, lengkapi SOAP, terapi & follow up, lalu salin ke EMR/WA.",
         "url": "operan/",
         "type": "Halaman",
         "tag": "page",
