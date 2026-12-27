@@ -183,7 +183,7 @@ window.IGD_LINK_GROUPS = [
       },
       {
         "title": "Laporan Harian IGD",
-        "desc": "Laporan 24 jam (07.00–07.00) per tanggal: pratinjau langsung dari register, unduh Word, dan Konversi rawat inap bulan berjalan.",
+        "desc": "Laporan 24 jam (07.00–07.00) per tanggal dari register: buat, kirim ke Telegram, unduh Word/PDF, dan buka Konversi rawat inap bulanan.",
         "url": "laporan-harian/",
         "type": "Halaman",
         "tag": "page",
