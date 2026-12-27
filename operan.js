@@ -23,7 +23,7 @@
     ['Dokter', [['dpjp', 'DPJP', '', 'span2'], ['konsul', 'Raber / konsul — 1 baris per dokter, tulis (+) sudah visit / (−) belum', 'area', 'span2']]],
     ['S — Subjektif', [['keluhan', 'Keluhan utama & anamnesis singkat', 'area', 'full'], ['riwayat', 'Riwayat penyakit / obat rutin', 'area', 'span2'], ['alergi', 'Alergi'],
       ['perkembangan', 'Perkembangan selama di IGD', 'area', 'full']]],
-    ['O — Objektif', [['kesadaran', 'Kesadaran / GCS'], ['td', 'TD (mmHg)'], ['hr', 'Nadi (x/mnt)'], ['rr', 'RR (x/mnt)'], ['suhu', 'Suhu (°C)'], ['spo2', 'SpO₂ (%)'],
+    ['O — Objektif', [['ku', 'Keadaan umum', 'pilih:|Baik|Tampak sakit ringan|Tampak sakit sedang|Tampak sakit berat'], ['kesadaran', 'Kesadaran / GCS'], ['td', 'TD (mmHg)'], ['hr', 'Nadi (x/mnt)'], ['rr', 'RR (x/mnt)'], ['suhu', 'Suhu (°C)'], ['spo2', 'SpO₂ (%)'],
       ['o2', 'Oksigen (NK/NRM … lpm)'], ['gds', 'GDS'], ['fisik', 'Pemeriksaan fisik penting', 'area', 'full'],
       ['lab', 'Laboratorium — jam: hasil (abnormal ditulis *tebal*)', 'area', 'span2'], ['rad', 'Radiologi / EKG / USG — jam: kesan', 'area', 'span2']]],
     ['A — Assessment', [['diagnosis', 'Daftar masalah / diagnosis (1 baris = 1 masalah, otomatis bernomor)', 'area', 'full']]],
@@ -85,7 +85,7 @@
   const barisDari = (v) => String(v || '').split(/\n+|;\s*/).map((x) => x.trim().replace(/^[-•]\s*/, '')).filter(ada);
   // pasien ditulis lengkap bila masih di IGD / belum ada status / masih ada follow up; yang sudah keluar cukup satu baris
   const lengkap = (p) => p.masih !== false || ada(p.followup) || ada(p.program) || ada(p.target);
-  const ttvDari = (p) => [ada(p.kesadaran) && p.kesadaran, ada(p.td) && 'TD ' + p.td + ' mmHg', ada(p.hr) && 'HR ' + p.hr + ' x/mnt', ada(p.rr) && 'RR ' + p.rr + ' x/mnt',
+  const ttvDari = (p) => [ada(p.td) && 'TD ' + p.td + ' mmHg', ada(p.hr) && 'HR ' + p.hr + ' x/mnt', ada(p.rr) && 'RR ' + p.rr + ' x/mnt',
     ada(p.suhu) && 'T ' + p.suhu + ' °C', ada(p.spo2) && 'SpO2 ' + p.spo2 + ' %' + (ada(p.o2) ? ' on ' + p.o2 : ''), ada(p.gds) && 'GDS ' + p.gds].filter(Boolean).join(' | ');
   const identitas = (p) => [p.nama, ada(p.umur) && (/\D/.test(p.umur) ? p.umur : p.umur + ' TH'), ada(p.jaminan) && p.jaminan, ada(p.rm) && p.rm].filter(Boolean).join(' / ');
 
@@ -132,7 +132,7 @@
       const ks = barisDari(p.konsul); if (ks.length) { out.push('Raber/Konsul :'); ks.forEach((k) => out.push('  ' + k)); }
       const blok = (judul, baris) => { const x = baris.filter(ada); if (x.length) { out.push(B(judul)); x.forEach((y) => out.push(y)); } };
       blok('S:', [p.keluhan, ada(p.riwayat) && 'Riwayat : ' + p.riwayat, ada(p.alergi) && 'Alergi : ' + p.alergi, ada(p.perkembangan) && 'Perkembangan : ' + p.perkembangan]);
-      blok('O:', [ttvDari(p) && 'TTV : ' + ttvDari(p), ada(p.fisik) && 'Pemeriksaan fisik : ' + p.fisik,
+      blok('O:', [ada(p.ku) && 'Keadaan umum : ' + p.ku, ada(p.kesadaran) && 'Kesadaran : ' + p.kesadaran, ttvDari(p) && 'TTV : ' + ttvDari(p), ada(p.fisik) && 'Pemeriksaan fisik : ' + p.fisik,
         (ada(p.lab) || ada(p.rad)) && 'Penunjang : ' + [ada(p.lab) && 'Lab ' + p.lab, ada(p.rad) && 'Radiologi/EKG ' + p.rad].filter(Boolean).join(' | ')]);
       if (barisDari(p.diagnosis).length > 1) daftar('A:', p.diagnosis, true); else blok('A:', [barisDari(p.diagnosis)[0]]);
       const tdk = [p.tindakan, ada(p.pO2) && 'O2 ' + p.pO2, p.terapi].filter(ada).join('; ');
