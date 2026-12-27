@@ -129,29 +129,19 @@ window.IGD_LINK_GROUPS = [
     "icon": "📊",
     "akses": "pimpinan",
     "refs": [
-      "laporan-kematian-igd",
-      "laporan-harian-igd-drive",
-      "laporan-bulanan-igd-drive",
+      "laporan-harian-igd",
       "laporan-bulanan-igd",
       "laporan-cakupan-igd",
-      "manajemen-laporan-kunjungan-igd",
-      "operasional-laporan-bulanan-pelayanan",
-      "operasional-morning-report",
-      "manajemen-notulensi-morning-report",
-      "operasional-official-report",
-      "operasional-nurse-daily-logbook",
-      "manajemen-notulen-meeting",
-      "manajemen-data-ambulance",
-      "manajemen-stok-obat",
+      "laporan-kematian-igd",
+      "operasional-billing-pasien",
+      "operasional-claim-bpjs-tk",
       "operasional-inventaris-igd",
-      "manajemen-input-suhu-ruangan",
-      "manajemen-iht",
       "manajemen-berita-acara-serah-terima-barang",
       "manajemen-berita-acara-perbaikan-and-permintaan",
-      "operasional-billing-pasien",
-      "operasional-claim-bpjs-tk"
+      "manajemen-input-suhu-ruangan",
+      "manajemen-data-ambulance"
     ],
-    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["laporan-kematian-igd", "laporan-cakupan-igd", "manajemen-laporan-kunjungan-igd", "laporan-bulanan-igd", "laporan-harian-igd-drive", "laporan-bulanan-igd-drive"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "panduan-dokumentasi-klinis"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
+    "kelompok": [{"judul": "Laporan Harian & Bulanan", "slugs": ["laporan-harian-igd", "laporan-bulanan-igd", "laporan-cakupan-igd"]}, {"judul": "Laporan Kejadian", "slugs": ["laporan-kematian-igd"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
     "items": [
       {
         "title": "Laporan Kematian IGD",
@@ -176,7 +166,8 @@ window.IGD_LINK_GROUPS = [
         "slug": "laporan-harian-igd-drive",
         "localPath": "laporan/folder/?f=harian",
         "externalUrl": "",
-        "akses": "pimpinan"
+        "akses": "pimpinan",
+        "arsip": true
       },
       {
         "title": "Arsip Laporan Bulanan & Cakupan IGD",
@@ -187,7 +178,23 @@ window.IGD_LINK_GROUPS = [
         "slug": "laporan-bulanan-igd-drive",
         "localPath": "laporan/folder/?f=bulanan",
         "externalUrl": "",
-        "akses": "pimpinan"
+        "akses": "pimpinan",
+        "arsip": true
+      },
+      {
+        "title": "Laporan Harian IGD",
+        "desc": "Laporan 24 jam (07.00–07.00) per tanggal: pratinjau langsung dari register, unduh Word, dan Konversi rawat inap bulan berjalan.",
+        "url": "laporan-harian/",
+        "type": "Halaman",
+        "tag": "page",
+        "slug": "laporan-harian-igd",
+        "localPath": "laporan-harian/",
+        "externalUrl": "",
+        "akses": "pimpinan",
+        "aksi": [
+          {"label": "Buka laporan harian", "url": "laporan-harian/"},
+          {"label": "Folder Word & Konversi", "url": "laporan/folder/?f=harian"}
+        ]
       },
       {
         "title": "Laporan Bulanan IGD",
@@ -198,7 +205,11 @@ window.IGD_LINK_GROUPS = [
         "slug": "laporan-bulanan-igd",
         "localPath": "laporan-bulanan/",
         "externalUrl": "",
-        "akses": "pimpinan"
+        "akses": "pimpinan",
+        "aksi": [
+          {"label": "Buka laporan bulanan", "url": "laporan-bulanan/"},
+          {"label": "Arsip PDF & buku cakupan", "url": "laporan/folder/?f=bulanan"}
+        ]
       },
       {
         "title": "Laporan Kunjungan & Cakupan IGD 2026",
@@ -389,7 +400,7 @@ window.IGD_LINK_GROUPS = [
     "title": "Manajemen Unit",
     "subtitle": "Laporan, rapat dan notulen, SDM dan pelatihan, inventaris dan stok, serta administrasi keuangan.",
     "icon": "🧭",
-    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["laporan-kematian-igd", "laporan-cakupan-igd", "manajemen-laporan-kunjungan-igd", "laporan-bulanan-igd", "laporan-harian-igd-drive", "laporan-bulanan-igd-drive"]}, {"judul": "SDM & Kepegawaian", "slugs": ["manajemen-sip-perawat-and-bidan", "manajemen-spk-rkk", "operasional-in-house-training"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "panduan-dokumentasi-klinis"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
+    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["laporan-kematian-igd", "laporan-cakupan-igd", "laporan-harian-igd", "laporan-bulanan-igd"]}, {"judul": "SDM & Kepegawaian", "slugs": ["manajemen-sip-perawat-and-bidan", "manajemen-spk-rkk", "operasional-in-house-training"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "panduan-dokumentasi-klinis"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
     "items": [
       {
         "title": "Suhu Ruangan",
