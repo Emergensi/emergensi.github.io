@@ -185,7 +185,7 @@ window.IGD_LINK_GROUPS = [
       },
       {
         "title": "Laporan Harian IGD",
-        "desc": "Laporan 24 jam (07.00–07.00) per tanggal dari register: buat, kirim ke Telegram, unduh Word/PDF, dan buka Konversi rawat inap bulanan.",
+        "desc": "Laporan 24 jam (07.00–07.00) dari Register: buat, kirim ke Telegram, unduh Word/PDF, dan buka Konversi rawat inap.",
         "url": "laporan-harian/",
         "type": "Halaman",
         "tag": "page",
@@ -194,13 +194,13 @@ window.IGD_LINK_GROUPS = [
         "externalUrl": "",
         "akses": "pimpinan",
         "aksi": [
-          {"label": "Buka laporan harian", "url": "laporan-harian/"},
-          {"label": "Folder Word & Konversi", "url": "laporan/folder/?f=harian"}
+          {"label": "Buka laporan", "url": "laporan-harian/"},
+          {"label": "Folder bulan ini", "url": "laporan/folder/?f=harian"}
         ]
       },
       {
         "title": "Laporan Bulanan IGD",
-        "desc": "Buat laporan bulanan dari register: triase, disposisi, konversi rawat inap. Kirim ke Telegram atau unduh gambar.",
+        "desc": "Laporan bulanan dari Register: triase, disposisi, konversi rawat inap. Kirim ke Telegram atau unduh JPG/PDF.",
         "url": "laporan-bulanan/",
         "type": "Halaman",
         "tag": "page",
@@ -209,8 +209,8 @@ window.IGD_LINK_GROUPS = [
         "externalUrl": "",
         "akses": "pimpinan",
         "aksi": [
-          {"label": "Buka laporan bulanan", "url": "laporan-bulanan/"},
-          {"label": "Arsip PDF laporan bulanan", "url": "laporan/folder/?f=bulanan"}
+          {"label": "Buka laporan", "url": "laporan-bulanan/"},
+          {"label": "Arsip tahun ini", "url": "laporan/folder/?f=bulanan"}
         ]
       },
       {
