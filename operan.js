@@ -20,16 +20,17 @@
   const BAGIAN = [
     ['Identitas', [['nama', 'Nama'], ['umur', 'Umur'], ['jk', 'JK', 'pilih:|L|P'], ['rm', 'No. RM'], ['jaminan', 'Jaminan'],
       ['jamDatang', 'Jam datang'], ['ats', 'ATS', 'pilih:|ATS 1|ATS 2|ATS 3|ATS 4|ATS 5'], ['triase', 'Triase', 'pilih:|MERAH|KUNING|HIJAU|HITAM']]],
-    ['Dokter', [['dpjp', 'DPJP', '', 'span2'], ['konsul', 'Raber / konsul (status +/−)', 'area', 'span2']]],
+    ['Dokter', [['dpjp', 'DPJP', '', 'span2'], ['konsul', 'Raber / konsul — 1 baris per dokter, tulis (+) sudah visit / (−) belum', 'area', 'span2']]],
     ['S — Subjektif', [['keluhan', 'Keluhan utama & anamnesis singkat', 'area', 'full'], ['riwayat', 'Riwayat penyakit / obat rutin', 'area', 'span2'], ['alergi', 'Alergi'],
       ['perkembangan', 'Perkembangan selama di IGD', 'area', 'full']]],
     ['O — Objektif', [['kesadaran', 'Kesadaran / GCS'], ['td', 'TD (mmHg)'], ['hr', 'Nadi (x/mnt)'], ['rr', 'RR (x/mnt)'], ['suhu', 'Suhu (°C)'], ['spo2', 'SpO₂ (%)'],
       ['o2', 'Oksigen (NK/NRM … lpm)'], ['gds', 'GDS'], ['fisik', 'Pemeriksaan fisik penting', 'area', 'full'],
-      ['lab', 'Laboratorium (jam, hasil penting)', 'area', 'span2'], ['rad', 'Radiologi / EKG / USG', 'area', 'span2']]],
-    ['A — Assessment', [['diagnosis', 'Diagnosis kerja / banding', 'area', 'full']]],
-    ['P — Terapi yang sudah diberikan', [['terapi', 'O₂, infus, injeksi, oral, tindakan (beri jam)', 'area', 'full'], ['tindakan', 'Tindakan (dari register)', 'area', 'full']]],
+      ['lab', 'Laboratorium — jam: hasil (abnormal ditulis *tebal*)', 'area', 'span2'], ['rad', 'Radiologi / EKG / USG — jam: kesan', 'area', 'span2']]],
+    ['A — Assessment', [['diagnosis', 'Daftar masalah / diagnosis (1 baris = 1 masalah, otomatis bernomor)', 'area', 'full']]],
+    ['P — Terapi yang sudah diberikan', [['pO2', 'O₂ / ventilasi', 'area'], ['pInfus', 'Infus / cairan', 'area'], ['pInjeksi', 'Injeksi (obat, dosis, jam)', 'area', 'span2'],
+      ['pOral', 'Oral', 'area'], ['terapi', 'Lainnya (nebul, transfusi, diet, dll.)', 'area'], ['tindakan', 'Tindakan (dari register)', 'area', 'span2']]],
     ['Rencana & serah terima', [['rencana', 'Rencana / disposisi', 'pilih:' + RENCANA.join('|'), 'span2'], ['tujuan', 'Kamar / RS tujuan'],
-      ['followup', 'Follow up untuk shift berikutnya (1 baris = 1 tugas)', 'area', 'full'], ['program', 'Program / advis DPJP', 'area', 'full'], ['catatan', 'Catatan', 'area', 'full']]]
+      ['target', 'Target / evaluasi (mis. MAP > 65, SpO₂ > 94%) — untuk pasien kritis', 'area', 'full'], ['followup', 'Follow up untuk shift berikutnya (1 baris = 1 tugas)', 'area', 'full'], ['program', 'Program / advis DPJP', 'area', 'full'], ['catatan', 'Catatan', 'area', 'full']]]
   ];
 
   let d = muat();
@@ -79,51 +80,62 @@
 
   /* ---------- hasil teks ---------- */
   function teks(wa) { return teksDari(d, wa); }
+  // ---- aturan tampilan (sama dengan Word): isian kosong / "-" disembunyikan ----
+  const ada = (v) => { const t = String(v == null ? '' : v).trim(); return t && !/^[-–—.]+$/.test(t); };
+  const barisDari = (v) => String(v || '').split(/\n+|;\s*/).map((x) => x.trim().replace(/^[-•]\s*/, '')).filter(ada);
+  // pasien ditulis lengkap bila masih di IGD / belum ada status / masih ada follow up; yang sudah keluar cukup satu baris
+  const lengkap = (p) => p.masih !== false || ada(p.followup) || ada(p.program) || ada(p.target);
+  const ttvDari = (p) => [ada(p.kesadaran) && p.kesadaran, ada(p.td) && 'TD ' + p.td + ' mmHg', ada(p.hr) && 'HR ' + p.hr + ' x/mnt', ada(p.rr) && 'RR ' + p.rr + ' x/mnt',
+    ada(p.suhu) && 'T ' + p.suhu + ' °C', ada(p.spo2) && 'SpO2 ' + p.spo2 + ' %' + (ada(p.o2) ? ' on ' + p.o2 : ''), ada(p.gds) && 'GDS ' + p.gds].filter(Boolean).join(' | ');
+  const identitas = (p) => [p.nama, ada(p.umur) && (/\D/.test(p.umur) ? p.umur : p.umur + ' TH'), ada(p.jaminan) && p.jaminan, ada(p.rm) && p.rm].filter(Boolean).join(' / ');
+
   function teksDari(d, wa) {
     const B = (s) => (wa ? '*' + s + '*' : s);
     const h = d.h || {}, r = d.r || {};
     d.pasien = d.pasien || [];
     const tgl = h.tanggal ? h.tanggal.split('-').reverse().map((x, i) => (i === 2 ? x.slice(2) : x)).join('/') : '';
     const out = [];
-    out.push(B('LAPORAN JAGA IGD SHIFT ' + (h.shift || '') + ' (' + tgl + ')' + (h.dokter ? ' — ' + h.dokter : '')));
-    if (h.perawat) out.push('Perawat jaga: ' + h.perawat);
+    out.push(B('LAPORAN JAGA IGD SHIFT ' + (h.shift || '') + ' (' + tgl + ')' + (ada(h.dokter) ? ' — ' + h.dokter : '')));
+    if (ada(h.perawat)) out.push('Perawat jaga : ' + h.perawat);
     const n = (k) => (r[k] === '' || r[k] == null ? '-' : r[k]);
+    const masihN = r.masih === '' || r.masih == null ? d.pasien.filter((p) => p.masih !== false).length : r.masih;
     out.push('');
     out.push('Kunjungan shift : ' + n('total'));
     out.push('Rawat inap : ' + n('ranap') + ' | Rujuk : ' + n('rujuk') + ' | Pulang : ' + n('pulang') + ' | APS : ' + n('aps') + ' | Meninggal/DOA : ' + n('meninggal'));
-    out.push(B('Masih di IGD : ' + (r.masih === '' || r.masih == null ? d.pasien.filter((p) => p.masih !== false).length : r.masih)));
-    if (h.catatanShift) { out.push(''); out.push(B('CATATAN SHIFT')); out.push(h.catatanShift); }
+    out.push(B('Masih di IGD : ' + masihN));
+    if (ada(h.catatanShift)) { out.push(''); out.push(B('CATATAN SHIFT')); out.push(h.catatanShift); }
 
-    if (d.pasien.length) { out.push(''); out.push(B('PASIEN IGD SHIFT ' + (h.shift || '') + ':')); }
-    d.pasien.forEach((p, i) => {
-      const garis = (label, v) => { if (String(v || '').trim()) out.push(label + String(v).trim()); };
-      const daftar = (label, v) => {
-        const x = String(v || '').split(/\n+/).map((s) => s.trim()).filter(Boolean);
-        if (!x.length) return;
-        out.push(B(label));
-        x.forEach((s) => out.push('- ' + s.replace(/^[-•]\s*/, '')));
-      };
+    const penuh = d.pasien.filter(lengkap), ringkas = d.pasien.filter((p) => !lengkap(p));
+    if (penuh.length) { out.push(''); out.push(B('PASIEN DI IGD / PERLU TINDAK LANJUT:')); }
+    penuh.forEach((p, i) => {
+      const garis = (label, v) => { if (ada(v)) out.push(label + String(v).trim()); };
+      const daftar = (label, v, nomor) => { const x = barisDari(v); if (!x.length) return; out.push(B(label)); x.forEach((y, j) => out.push((nomor ? (j + 1) + '. ' : '- ') + y)); };
       out.push('');
-      out.push(B((i + 1) + '. ' + [p.nama, p.umur && (/\D/.test(p.umur) ? p.umur : p.umur + ' TH'), p.jaminan, p.rm].filter(Boolean).join(' / ')));
-      out.push([p.jamDatang && 'Datang ' + p.jamDatang, p.ats, p.triase].filter(Boolean).join(' · '));
+      out.push(B((i + 1) + '. ' + identitas(p)));
+      out.push([ada(p.jamDatang) && 'Datang ' + p.jamDatang, ada(p.ats) && p.ats, ada(p.triase) && p.triase].filter(Boolean).join(' · '));
       if (p.masih === true) out.push(B('Status : MASIH DI IGD') + (p.dariSebelumnya ? ' (dari shift sebelumnya)' : ''));
       else if (p.masih === false) out.push('Status : keluar IGD ' + p.jamKeluar);
       garis('DPJP : ', p.dpjp);
-      garis('Raber/Konsul : ', p.konsul && p.konsul.replace(/\n+/g, '; '));
-      const blok = (judul, baris) => { const x = baris.filter((y) => String(y || '').trim()); if (x.length) { out.push(B(judul)); x.forEach((y) => out.push(y)); } };
-      blok('S:', [p.keluhan, p.riwayat && 'Riwayat : ' + p.riwayat, p.alergi && 'Alergi : ' + p.alergi, p.perkembangan && 'Perkembangan : ' + p.perkembangan]);
-      const ttv = [p.kesadaran && p.kesadaran, p.td && 'TD ' + p.td + ' mmHg', p.hr && 'HR ' + p.hr + ' x/mnt', p.rr && 'RR ' + p.rr + ' x/mnt',
-        p.suhu && 'T ' + p.suhu + ' °C', p.spo2 && 'SpO2 ' + p.spo2 + ' %' + (p.o2 ? ' on ' + p.o2 : ' room air'), p.gds && 'GDS ' + p.gds].filter(Boolean);
-      blok('O:', [ttv.join(' | '), p.fisik, p.lab && 'Lab : ' + p.lab, p.rad && 'Radiologi/EKG : ' + p.rad]);
-      blok('A:', [p.diagnosis]);
-      blok('P:', [p.terapi, p.tindakan && 'Tindakan : ' + p.tindakan]);
-      garis('Rencana : ', [p.rencana, p.tujuan].filter(Boolean).join(' — '));
+      const ks = barisDari(p.konsul); if (ks.length) { out.push('Raber/Konsul :'); ks.forEach((k) => out.push('  ' + k)); }
+      const blok = (judul, baris) => { const x = baris.filter(ada); if (x.length) { out.push(B(judul)); x.forEach((y) => out.push(y)); } };
+      blok('S:', [p.keluhan, ada(p.riwayat) && 'Riwayat : ' + p.riwayat, ada(p.alergi) && 'Alergi : ' + p.alergi, ada(p.perkembangan) && 'Perkembangan : ' + p.perkembangan]);
+      blok('O:', [ttvDari(p), p.fisik, ada(p.lab) && 'Lab : ' + p.lab, ada(p.rad) && 'Radiologi/EKG : ' + p.rad]);
+      daftar('A:', p.diagnosis, true);
+      blok('P:', [ada(p.pO2) && 'O2/ventilasi : ' + p.pO2, ada(p.pInfus) && 'Infus : ' + p.pInfus, ada(p.pInjeksi) && 'Injeksi : ' + p.pInjeksi,
+        ada(p.pOral) && 'Oral : ' + p.pOral, ada(p.terapi) && 'Lainnya : ' + p.terapi, ada(p.tindakan) && 'Tindakan : ' + p.tindakan]);
+      garis('Rencana : ', [p.rencana, p.tujuan].filter(ada).join(' — '));
+      daftar('TARGET / EVALUASI:', p.target);
       daftar('FOLLOW UP:', p.followup);
       daftar('PROGRAM DPJP:', p.program);
       garis('Catatan : ', p.catatan);
     });
+    if (ringkas.length) {
+      out.push(''); out.push(B('PASIEN SUDAH KELUAR IGD (' + ringkas.length + '):'));
+      ringkas.forEach((p, i) => out.push((i + 1) + '. ' + identitas(p) + ' · ' + [ada(p.jamDatang) && 'datang ' + p.jamDatang, ada(p.ats) && p.ats,
+        ada(p.diagnosis) && barisDari(p.diagnosis).join(', '), [p.rencana, p.tujuan].filter(ada).join(' ') || '', 'keluar ' + (p.jamKeluar || '-')].filter(Boolean).join(' · ')));
+    }
     out.push('');
-    out.push('Diserahkan : ' + [h.dokter, h.perawat].filter(Boolean).join(' / ') + '   Diterima : ' + [h.penerima, h.penerimaPerawat].filter(Boolean).join(' / '));
+    out.push('Diserahkan : ' + [h.dokter, h.perawat].filter(ada).join(' / ') + '   Diterima : ' + [h.penerima, h.penerimaPerawat].filter(ada).join(' / '));
     return out.join('\n');
   }
   function gambarHasil() { $('opHasil').textContent = teks(false); }
@@ -308,6 +320,17 @@
   $('opSimpan').addEventListener('click', () => simpanServer(false));
   $('op24').addEventListener('click', () => { if (mode24) { keluar24(); gambarHasil(); status(''); } else rekap24(); });
   $('opWord').addEventListener('click', word24);
+  let tungguKirim = false;
+  $('opKirim').addEventListener('click', async () => {
+    if (!tungguKirim) { tungguKirim = true; status('Tekan "Kirim ke Telegram" sekali lagi untuk menyimpan & mengirim Word operan ke Telegram pimpinan.'); setTimeout(() => { tungguKirim = false; }, 4000); return; }
+    tungguKirim = false;
+    status('Menyimpan & mengirim Word operan ke Telegram… (±30 detik)');
+    try {
+      if (d.pasien.length && !(await simpanServer(true))) return;
+      const x = await api('aksi=operanKirim&tanggal=' + d.h.tanggal + '&shift=' + d.h.shift);
+      status(x.ok ? '📨 Word operan terkirim ke ' + x.terkirim + ' penerima Telegram.' : 'Belum ada operan tersimpan untuk dikirim.');
+    } catch (e) { status('Gagal: ' + e.message); }
+  });
 
   // login password IGD (staf/pimpinan) → token server, dipakai bersama halaman Input Register
   $('opLogin').addEventListener('submit', async (e) => {
