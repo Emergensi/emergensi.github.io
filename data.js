@@ -129,6 +129,9 @@ window.IGD_LINK_GROUPS = [
     "icon": "📊",
     "akses": "pimpinan",
     "refs": [
+      "laporan-kematian-igd",
+      "laporan-harian-igd-drive",
+      "laporan-bulanan-igd-drive",
       "laporan-bulanan-igd",
       "laporan-cakupan-igd",
       "manajemen-laporan-kunjungan-igd",
@@ -148,8 +151,40 @@ window.IGD_LINK_GROUPS = [
       "operasional-billing-pasien",
       "operasional-claim-bpjs-tk"
     ],
-    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["laporan-bulanan-igd", "laporan-cakupan-igd", "manajemen-laporan-kunjungan-igd"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "panduan-dokumentasi-klinis"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
+    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["laporan-kematian-igd", "laporan-cakupan-igd", "manajemen-laporan-kunjungan-igd", "laporan-bulanan-igd", "laporan-harian-igd-drive", "laporan-bulanan-igd-drive"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "panduan-dokumentasi-klinis"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
     "items": [
+      {
+        "title": "Laporan Kematian IGD",
+        "desc": "Folder laporan kematian pasien IGD (DOA & meninggal di IGD). Unggah dan lihat laporan kematian di sini.",
+        "url": "laporan/folder/?f=kematian",
+        "type": "Drive",
+        "tag": "drive",
+        "slug": "laporan-kematian-igd",
+        "localPath": "laporan/folder/?f=kematian",
+        "externalUrl": ""
+      },
+      {
+        "title": "Laporan Harian IGD (Word) & Konversi",
+        "desc": "Arsip laporan harian otomatis tiap pagi (Word) per bulan, beserta spreadsheet Konversi IGD.",
+        "url": "laporan/folder/?f=harian",
+        "type": "Drive",
+        "tag": "drive",
+        "slug": "laporan-harian-igd-drive",
+        "localPath": "laporan/folder/?f=harian",
+        "externalUrl": "",
+        "akses": "pimpinan"
+      },
+      {
+        "title": "Arsip Laporan Bulanan & Cakupan IGD",
+        "desc": "PDF laporan bulanan dan buku laporan cakupan (Total + sheet per bulan) yang dibuat otomatis tiap tanggal 1.",
+        "url": "laporan/folder/?f=bulanan",
+        "type": "Drive",
+        "tag": "drive",
+        "slug": "laporan-bulanan-igd-drive",
+        "localPath": "laporan/folder/?f=bulanan",
+        "externalUrl": "",
+        "akses": "pimpinan"
+      },
       {
         "title": "Laporan Bulanan IGD",
         "desc": "Buat laporan bulanan dari register: triase, disposisi, konversi rawat inap. Kirim ke Telegram atau unduh gambar.",
@@ -350,7 +385,7 @@ window.IGD_LINK_GROUPS = [
     "title": "Manajemen Unit",
     "subtitle": "Laporan, rapat dan notulen, SDM dan pelatihan, inventaris dan stok, serta administrasi keuangan.",
     "icon": "🧭",
-    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["laporan-bulanan-igd", "laporan-cakupan-igd", "manajemen-laporan-kunjungan-igd"]}, {"judul": "SDM & Kepegawaian", "slugs": ["manajemen-sip-perawat-and-bidan", "manajemen-spk-rkk", "operasional-in-house-training"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "panduan-dokumentasi-klinis"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
+    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["laporan-kematian-igd", "laporan-cakupan-igd", "manajemen-laporan-kunjungan-igd", "laporan-bulanan-igd", "laporan-harian-igd-drive", "laporan-bulanan-igd-drive"]}, {"judul": "SDM & Kepegawaian", "slugs": ["manajemen-sip-perawat-and-bidan", "manajemen-spk-rkk", "operasional-in-house-training"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "panduan-dokumentasi-klinis"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
     "items": [
       {
         "title": "Suhu Ruangan",
