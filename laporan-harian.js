@@ -19,8 +19,13 @@
   async function api(q) {
     const t = token();
     if (!t) throw new Error('Perlu login pimpinan dengan password IGD (Keluar → masuk lagi).');
-    const r = await fetch(API_URL + '?' + q + '&token=' + encodeURIComponent(t));
-    const x = await r.json();
+    let r;
+    try { r = await fetch(API_URL + '?' + q + '&token=' + encodeURIComponent(t)); }
+    catch (e) { throw new Error('Gagal terhubung ke Apps Script. Periksa deployment: Jalankan sebagai Saya, akses Siapa saja.'); }
+    const teks = await r.text();
+    let x;
+    try { x = JSON.parse(teks); }
+    catch (e) { throw new Error('Apps Script membalas bukan data (HTTP ' + r.status + '): ' + teks.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300)); }
     if (x.error) throw new Error(x.error === 'aksi tidak dikenal' ? 'Apps Script belum diperbarui: pasang LaporanWeb.gs & PantuIGD.gs terbaru lalu Terapkan versi baru.' : x.error);
     return x;
   }

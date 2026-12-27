@@ -31,13 +31,19 @@
     }
     if (!token) { pesan.textContent = 'Perlu login dengan password IGD. Tekan Keluar di beranda, lalu masuk lagi.'; return; }
     fetch(API_URL + '?aksi=folderLaporan&jenis=' + encodeURIComponent(jenis) + '&token=' + encodeURIComponent(token))
-      .then((r) => r.json())
+      .then((r) => r.text().then((t) => {
+        try { return JSON.parse(t); }
+        catch (e) {
+          const m = t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+          throw new Error('Apps Script membalas bukan data (HTTP ' + r.status + '): ' + m);
+        }
+      }))
       .then((x) => {
         if (x.error || !x.url) { pesan.textContent = x.error === 'aksi tidak dikenal' ? 'Apps Script Pantau IGD belum diperbarui (OperanIGD.gs & PantuIGD.gs terbaru, lalu Terapkan versi baru).' : (x.error || 'Folder tidak ditemukan.'); return; }
         pesan.innerHTML = 'Jika tidak terbuka otomatis, <a href="' + x.url + '">klik di sini</a>.';
         location.replace(x.url);
       })
-      .catch(() => { pesan.textContent = 'Gagal terhubung. Periksa koneksi lalu muat ulang.'; });
+      .catch((e) => { pesan.textContent = (e && e.message && !/Failed to fetch|NetworkError|Load failed/i.test(e.message)) ? e.message : 'Gagal terhubung ke Apps Script (' + (e && e.message || 'jaringan') + '). Periksa pengaturan deployment: Jalankan sebagai Saya, akses Siapa saja.'; });
   })();
   </script>
 </body>
