@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="id" data-protected="true">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b91c1c" />
+  
+  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../assets/site.webmanifest" />
+  <title>Operan Jaga IGD — Emergency Unit SGH</title>
+  <link rel="stylesheet" href="../style.css?v=20261022220015" />
+  <script src="../auth.js"></script>
+  <script>window.IGDAuth.requireAuth();</script>
+  <style>
+    .op-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+    .op-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+    .op-btn.utama{background:#b91c1c;color:#fff;border-color:#b91c1c}
+    .op-btn.gelap{background:#0f172a;color:#fff;border-color:#0f172a}
+    .op-btn.kecil{padding:5px 11px;font-size:.82rem}
+    .op-btn.hapus{color:#b91c1c}
+    .op-status{color:var(--muted);font-size:.88rem}
+    .op-kartu{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+    .op-kartu h3{margin:0 0 10px;font-size:1.05rem}
+    .op-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+    .op-grid.lebar{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+    .op-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .op-f>span{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+    .op-f input,.op-f select,.op-f textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:.92rem;background:#fff;width:100%;box-sizing:border-box}
+    .op-f textarea{min-height:64px;resize:vertical}
+    .op-f.span2{grid-column:span 2}.op-f.full{grid-column:1/-1}
+    .op-rekap{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+    .op-rekap .op-f input{text-align:center;font-weight:800;font-size:1.1rem}
+    .op-pasien{border-left:5px solid #94a3b8}
+    .op-pasien.ats1{border-left-color:#dc2626}.op-pasien.ats2{border-left-color:#f97316}.op-pasien.ats3{border-left-color:#facc15}.op-pasien.ats4{border-left-color:#16a34a}.op-pasien.ats5{border-left-color:#3b82f6}
+    .op-ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+    .op-ph b{font-size:1.05rem}.op-ph small{display:block;color:var(--muted)}
+    .op-sub{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#b91c1c;margin:14px 0 6px}
+    .op-hasil{white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:520px;overflow:auto}
+    .op-ket{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+    .op-kosong{color:var(--muted);text-align:center;padding:18px;border:1px dashed var(--line);border-radius:14px}
+    @media (max-width:760px){.op-rekap{grid-template-columns:repeat(4,1fr)}.op-f.span2{grid-column:1/-1}}
+    @media print{
+      .page-hero,.op-bar,.op-edit,.op-noprint{display:none!important}
+      body{background:#fff}.op-hasil{max-height:none;border:0;background:#fff;font-family:Calibri,Arial,sans-serif;font-size:11pt;padding:0}
+      .op-cetak-kop{display:flex!important}
+    }
+    .op-cetak-kop{display:none;align-items:center;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+    .op-cetak-kop img{width:56px}
+  </style>
+</head>
+<body data-page="operan" data-group="operasional" data-root="../">
+  <div class="page-shell">
+    <header class="page-hero">
+      <nav class="topbar" aria-label="Navigasi utama">
+        <a class="brand" href="../index.html" aria-label="Emergency Unit SGH">
+          <span class="brand-mark logo-mark"><img src="../assets/emergency-logo.png" alt="Logo Emergency Unit"></span>
+          <span><strong>Emergency Unit</strong><small>Sedayu General Hospital</small></span>
+        </a>
+        <div class="top-actions">
+          <a class="ghost-btn home-first" href="../index.html">Beranda</a>
+          <div class="nav-links" id="navLinks" aria-label="Menu kategori"></div>
+          <button class="ghost-btn danger" type="button" id="logoutBtn">Keluar</button>
+        </div>
+      </nav>
+      <section class="page-hero-card">
+        <a class="breadcrumb" href="../index.html">← Kembali ke beranda</a>
+        <div class="page-title-row">
+          <span class="page-big-icon" id="pageIcon">🔁</span>
+          <div><span class="eyebrow"><span></span> OPERASIONAL</span><h1 id="pageTitle">Operan Jaga IGD</h1></div>
+        </div>
+        <p id="pageSubtitle">Laporan operan antar shift untuk pasien yang masih di IGD. Ambil data dari Register, lengkapi SOAP, terapi, dan follow up, lalu salin ke EMR atau WhatsApp.</p>
+      </section>
+    </header>
+
+    <main>
+      <section class="section pt-page">
+        <div class="op-bar">
+          <button type="button" class="op-btn utama" id="opAmbil">⬇ Ambil pasien dari Register</button>
+          <button type="button" class="op-btn" id="opTambah">＋ Tambah pasien</button>
+          <button type="button" class="op-btn hapus" id="opBaru">🗑 Operan baru</button>
+          <span class="op-status" id="opStatus"></span>
+        </div>
+
+        <div class="op-kartu op-edit">
+          <h3>Shift &amp; petugas</h3>
+          <div class="op-grid">
+            <label class="op-f"><span>Tanggal</span><input type="date" data-h="tanggal"></label>
+            <label class="op-f"><span>Shift</span><select data-h="shift"><option value="PAGI">Pagi (07–14)</option><option value="SIANG">Siang (14–21)</option><option value="MALAM">Malam (21–07)</option></select></label>
+            <label class="op-f"><span>Dokter jaga</span><input data-h="dokter" placeholder="dr. …"></label>
+            <label class="op-f"><span>Perawat / Karu jaga</span><input data-h="perawat" placeholder="Ns. …"></label>
+            <label class="op-f"><span>Diterima dokter</span><input data-h="penerima" placeholder="dr. … (shift berikutnya)"></label>
+            <label class="op-f"><span>Diterima perawat</span><input data-h="penerimaPerawat" placeholder="Ns. …"></label>
+          </div>
+          <div class="op-sub">Rekap kunjungan shift</div>
+          <div class="op-rekap">
+            <label class="op-f"><span>Kunjungan</span><input type="number" min="0" data-r="total"></label>
+            <label class="op-f"><span>Rawat inap</span><input type="number" min="0" data-r="ranap"></label>
+            <label class="op-f"><span>Rujuk</span><input type="number" min="0" data-r="rujuk"></label>
+            <label class="op-f"><span>Pulang</span><input type="number" min="0" data-r="pulang"></label>
+            <label class="op-f"><span>APS</span><input type="number" min="0" data-r="aps"></label>
+            <label class="op-f"><span>Meninggal / DOA</span><input type="number" min="0" data-r="meninggal"></label>
+            <label class="op-f"><span>Masih di IGD</span><input type="number" min="0" data-r="masih"></label>
+          </div>
+          <label class="op-f full" style="margin-top:10px"><span>Catatan umum shift (bed, alat, obat, kejadian)</span><textarea data-h="catatanShift" placeholder="mis. bed IGD penuh 2 jam; monitor bed 3 rusak; stok …"></textarea></label>
+        </div>
+
+        <div id="opPasien"></div>
+
+        <div class="op-kartu">
+          <div class="op-ph op-noprint"><b>Hasil operan</b>
+            <span style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="op-btn gelap kecil" id="opSalinEmr">📋 Salin untuk EMR</button>
+              <button type="button" class="op-btn kecil" id="opSalinWa">💬 Salin untuk WA</button>
+              <button type="button" class="op-btn kecil" id="opCetak">🖨 Cetak</button>
+            </span>
+          </div>
+          <div class="op-cetak-kop"><img src="../assets/logo-sgh.png" alt=""><div><b>RS SEDAYU GENERAL HOSPITAL</b><br>Instalasi Gawat Darurat</div></div>
+          <div class="op-hasil" id="opHasil"></div>
+          <p class="op-ket op-noprint">Isian tersimpan otomatis hanya di perangkat ini (draf), tidak dikirim ke server. Tekan <b>Operan baru</b> setelah serah terima selesai agar data pasien tidak tertinggal di perangkat bersama.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../data.js?v=20261227op"></script>
+  <script src="../app.js?v=20261022220015"></script>
+  <script src="../operan.js?v=20261227"></script>
+</body>
+</html>

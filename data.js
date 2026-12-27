@@ -3,11 +3,24 @@
 window.IGD_LINK_GROUPS = [
   {
     "id": "operasional",
-    "urutan": ["operasional-kamar-ranap", "operasional-aviat-in-hospital", "operasional-aviat-out-hospital", "operasional-patient-registration", "operasional-patient-registration-homecare", "panduan-dokumentasi-klinis", "operasional-formulir-igd", "operasional-gdrive-ugd-file"],
+    "urutan": ["operasional-operan-jaga", "operasional-kamar-ranap", "operasional-aviat-in-hospital", "operasional-aviat-out-hospital", "operasional-patient-registration", "operasional-patient-registration-homecare", "panduan-dokumentasi-klinis", "operasional-formulir-igd", "operasional-gdrive-ugd-file"],
     "title": "Beranda Operasional",
     "subtitle": "Tautan kerja harian setiap shift: register, formulir, AVIAT, dan folder IGD.",
     "icon": "⚡",
     "items": [
+      {
+        "title": "Operan Jaga IGD",
+        "desc": "Laporan operan antar shift: pasien yang masih di IGD diambil dari Register, lengkapi SOAP, terapi & follow up, lalu salin ke EMR/WA.",
+        "url": "operan/",
+        "type": "Halaman",
+        "tag": "page",
+        "slug": "operasional-operan-jaga",
+        "localPath": "operan/",
+        "externalUrl": "",
+        "aksi": [
+          {"label": "Buka operan", "url": "operan/"}
+        ]
+      },
       {
         "title": "Kamar Rawat Inap",
         "desc": "Ketersediaan bed rawat inap terkini: kosong, terisi, dan rencana pulang per kelas. Cek sebelum terima rujukan.",
