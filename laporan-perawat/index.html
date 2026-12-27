@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id" data-protected="true">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#b91c1c" />
+  
+  <link rel="icon" href="../assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../assets/site.webmanifest" />
+  <title>Laporan Harian IGD (format WA) — Emergency Unit SGH</title>
+  <link rel="stylesheet" href="../style.css?v=20261227k6" />
+  <script src="../auth.js"></script>
+  <script>window.IGDAuth.requireAuth();</script>
+  <style>
+    .lp-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+    .lp-f{display:flex;flex-direction:column;gap:4px}.lp-f>span{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+    .lp-f input{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;background:#fff}
+    .lp-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer}
+    .lp-btn.utama{background:#b91c1c;color:#fff;border-color:#b91c1c}.lp-btn.gelap{background:#0f172a;color:#fff;border-color:#0f172a}
+    .lp-status{color:var(--muted);font-size:.9rem}
+    .lp-kartu{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+    .lp-teks{width:100%;min-height:520px;border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:.95rem;line-height:1.5;box-sizing:border-box;resize:vertical;background:#f8fafc}
+    #lpLogin:not([hidden]){display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+  </style>
+</head>
+<body data-page="laporan-perawat" data-group="laporan" data-root="../">
+  <div class="page-shell">
+    <header class="page-hero">
+      <nav class="topbar" aria-label="Navigasi utama">
+        <a class="brand" href="../index.html" aria-label="Emergency Unit SGH">
+          <span class="brand-mark logo-mark"><img src="../assets/emergency-logo.png" alt="Logo Emergency Unit"></span>
+          <span><strong>Emergency Unit</strong><small>Sedayu General Hospital</small></span>
+        </a>
+        <div class="top-actions">
+          <a class="ghost-btn home-first" href="../index.html">Beranda</a>
+          <div class="nav-links" id="navLinks" aria-label="Menu kategori"></div>
+          <button class="ghost-btn danger" type="button" id="logoutBtn">Keluar</button>
+        </div>
+      </nav>
+      <section class="page-hero-card">
+        <a class="breadcrumb" href="../laporan/">← Kembali ke Laporan</a>
+        <div class="page-title-row">
+          <span class="page-big-icon">💬</span>
+          <div><span class="eyebrow"><span></span> LAPORAN</span><h1>Laporan Harian IGD (WA)</h1></div>
+        </div>
+        <p>Laporan 24 jam (07.00–07.00) per shift dalam format WhatsApp, disusun otomatis dari Register: pasien per shift (inisial, umur, diagnosis, triase, tindak lanjut), petugas jaga, dan rekapitulasi. Tinggal salin lalu kirim ke grup.</p>
+      </section>
+    </header>
+    <main>
+      <section class="section pt-page">
+        <form id="lpLogin" hidden>
+          <label class="lp-f" style="min-width:240px"><span>Password IGD</span><input type="password" id="lpPass" autocomplete="current-password" placeholder="Password staf / pimpinan"></label>
+          <button type="submit" class="lp-btn utama">Masuk</button>
+        </form>
+        <div class="lp-bar">
+          <label class="lp-f"><span>Tanggal laporan</span><input type="date" id="lpTanggal"></label>
+          <button type="button" class="lp-btn utama" id="lpBuat">Buat laporan</button>
+          <button type="button" class="lp-btn gelap" id="lpSalin">📋 Salin untuk WA</button>
+          <span class="lp-status" id="lpStatus"></span>
+        </div>
+        <div class="lp-kartu"><textarea class="lp-teks" id="lpTeks" placeholder="Pilih tanggal lalu tekan Buat laporan."></textarea>
+          <p class="lp-status">Teks bisa diedit dulu sebelum disalin. Data diambil dari Register; isi diagnosis & tindak lanjut di Register agar laporan lengkap.</p></div>
+      </section>
+    </main>
+  </div>
+  <script src="../data.js?v=20261227wa"></script>
+  <script src="../app.js?v=20261227lp"></script>
+  <script>
+  (function () {
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzdXDcOLMnBj5kuhINSpVRKpQ1RWwdOhXuPfEOxd11b7s9yRWVjU3f8T744OyaQgxtJUw/exec';
+    const $ = (id) => document.getElementById(id);
+    const status = (t) => { $('lpStatus').textContent = t || ''; };
+    const token = () => { for (const k of ['pantau_token_v1', 'input_token_v1']) { try { const t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.token && (!t.sampai || t.sampai > Date.now())) return t.token; } catch (e) {} } return ''; };
+    const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const now = new Date();
+    $('lpTanggal').value = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() >= 7 ? 1 : 2)));
+    async function buat() {
+      if (!token()) { $('lpLogin').hidden = false; status('Masukkan password IGD terlebih dahulu.'); return; }
+      status('Menyusun laporan…'); $('lpBuat').disabled = true;
+      try {
+        const r = await fetch(API_URL + '?aksi=laporanPerawat&tanggal=' + $('lpTanggal').value + '&token=' + encodeURIComponent(token()));
+        const x = JSON.parse(await r.text());
+        if (x.error) throw new Error(x.error === 'aksi tidak dikenal' ? 'Apps Script belum diperbarui.' : x.error);
+        $('lpTeks').value = x.teks;
+        status(x.selesai ? 'Laporan siap. Silakan salin.' : 'Periode belum selesai (berakhir besok 07.00); angka masih bisa bertambah.');
+      } catch (e) { status('Gagal: ' + e.message); }
+      $('lpBuat').disabled = false;
+    }
+    $('lpBuat').addEventListener('click', buat);
+    $('lpSalin').addEventListener('click', async () => {
+      const t = $('lpTeks').value; if (!t) return;
+      try { await navigator.clipboard.writeText(t); status('Tersalin. Tempel di WhatsApp.'); } catch (e) { $('lpTeks').select(); document.execCommand('copy'); status('Tersalin.'); }
+    });
+    $('lpLogin').addEventListener('submit', async (e) => {
+      e.preventDefault(); const pw = $('lpPass').value; if (!pw) return; status('Memeriksa password…');
+      try {
+        const r = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'login', password: pw }) })).json();
+        if (!r.token) { status(r.error === 'password salah' ? 'Password salah.' : (r.error || 'Login gagal.')); return; }
+        const sampai = r.berlakuJam ? Date.now() + r.berlakuJam * 3600e3 : 9e15;
+        localStorage.setItem('input_token_v1', JSON.stringify({ token: r.token, peran: r.peran, sampai }));
+        if (r.peran === 'pimpinan') localStorage.setItem('pantau_token_v1', JSON.stringify({ token: r.token, sampai }));
+        $('lpPass').value = ''; $('lpLogin').hidden = true; buat();
+      } catch (err) { status('Gagal terhubung ke server.'); }
+    });
+    if (!token()) $('lpLogin').hidden = false; else buat();
+  })();
+  </script>
+</body>
+</html>

@@ -116,6 +116,7 @@ window.IGD_LINK_GROUPS = [
     "icon": "📊",
     "refs": [
       "operasional-operan-jaga",
+      "laporan-harian-wa",
       "laporan-kematian-igd",
       "laporan-cakupan-igd",
       "laporan-harian-igd",
@@ -129,8 +130,21 @@ window.IGD_LINK_GROUPS = [
       "manajemen-data-ambulance"
     ],
     "refsPimpinan": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"],
-    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["operasional-operan-jaga", "laporan-kematian-igd", "laporan-cakupan-igd"]}, {"judul": "Laporan Harian & Bulanan", "slugs": ["laporan-harian-igd", "laporan-bulanan-igd"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
+    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["operasional-operan-jaga", "laporan-harian-wa", "laporan-kematian-igd", "laporan-cakupan-igd"]}, {"judul": "Laporan Harian & Bulanan", "slugs": ["laporan-harian-igd", "laporan-bulanan-igd"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
     "items": [
+      {
+        "title": "Laporan Harian IGD (WA)",
+        "desc": "Laporan 24 jam per shift format WhatsApp, otomatis dari Register: pasien (inisial, diagnosis, triase, tindak lanjut), petugas jaga, dan rekap.",
+        "url": "laporan-perawat/",
+        "type": "Halaman",
+        "tag": "page",
+        "slug": "laporan-harian-wa",
+        "localPath": "laporan-perawat/",
+        "externalUrl": "",
+        "aksi": [
+          {"label": "Buat & salin laporan", "url": "laporan-perawat/"}
+        ]
+      },
       {
         "title": "Operan Jaga IGD",
         "desc": "Serah terima antar shift: pasien diambil dari Register, lengkapi SOAP & follow up. Setiap simpan, Word terkirim ke Telegram dan tersimpan di Drive per hari.",
