@@ -155,13 +155,17 @@ window.IGD_LINK_GROUPS = [
     "items": [
       {
         "title": "Laporan Kematian IGD",
-        "desc": "Folder laporan kematian pasien IGD (DOA & meninggal di IGD). Unggah dan lihat laporan kematian di sini.",
-        "url": "laporan/folder/?f=kematian",
-        "type": "Drive",
-        "tag": "drive",
+        "desc": "Isi laporan kematian pasien IGD (DOA & meninggal di IGD) lewat web, laporan tersimpan ke folder Drive.",
+        "url": "https://script.google.com/macros/s/AKfycbw4EHXVeYZGAvkXzxntfFEU9WBmxTXO0QvXi4nV9xVq3mhKgiQ98SgKMFfLqjQfwcrYuA/exec",
+        "type": "Web App",
+        "tag": "page",
         "slug": "laporan-kematian-igd",
-        "localPath": "laporan/folder/?f=kematian",
-        "externalUrl": ""
+        "localPath": "",
+        "externalUrl": "https://script.google.com/macros/s/AKfycbw4EHXVeYZGAvkXzxntfFEU9WBmxTXO0QvXi4nV9xVq3mhKgiQ98SgKMFfLqjQfwcrYuA/exec",
+        "aksi": [
+          {"label": "Isi laporan kematian", "url": "https://script.google.com/macros/s/AKfycbw4EHXVeYZGAvkXzxntfFEU9WBmxTXO0QvXi4nV9xVq3mhKgiQ98SgKMFfLqjQfwcrYuA/exec"},
+          {"label": "Lihat folder", "url": "laporan/folder/?f=kematian"}
+        ]
       },
       {
         "title": "Laporan Harian IGD (Word) & Konversi",
