@@ -78,9 +78,11 @@
   }
 
   /* ---------- hasil teks ---------- */
-  function teks(wa) {
+  function teks(wa) { return teksDari(d, wa); }
+  function teksDari(d, wa) {
     const B = (s) => (wa ? '*' + s + '*' : s);
-    const h = d.h, r = d.r;
+    const h = d.h || {}, r = d.r || {};
+    d.pasien = d.pasien || [];
     const tgl = h.tanggal ? h.tanggal.split('-').reverse().map((x, i) => (i === 2 ? x.slice(2) : x)).join('/') : '';
     const out = [];
     out.push(B('LAPORAN JAGA IGD SHIFT ' + (h.shift || '') + ' (' + tgl + ')' + (h.dokter ? ' — ' + h.dokter : '')));
@@ -126,6 +128,71 @@
   }
   function gambarHasil() { $('opHasil').textContent = teks(false); }
 
+  /* ---------- server ---------- */
+  async function api(q) {
+    const t = token();
+    if (!t) { $('opLogin').hidden = false; throw new Error('Masukkan password IGD terlebih dahulu.'); }
+    const r = await fetch(API_URL + '?' + q + '&token=' + encodeURIComponent(t));
+    const x = JSON.parse(await r.text());
+    if (x.error) throw new Error(x.error === 'aksi tidak dikenal' ? 'Apps Script belum diperbarui (OperanIGD.gs & PantuIGD.gs terbaru, lalu Terapkan versi baru).' : x.error);
+    return x;
+  }
+  async function simpanServer(diam) {
+    const t = token();
+    if (!t) { $('opLogin').hidden = false; status('Masukkan password IGD untuk menyimpan operan.'); return false; }
+    if (!d.h.tanggal || !d.h.shift) { status('Isi tanggal & shift dulu.'); return false; }
+    if (!diam) status('Menyimpan operan shift ' + d.h.shift.toLowerCase() + '…');
+    try {
+      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ aksi: 'operanSimpan', token: t, tanggal: d.h.tanggal, shift: d.h.shift, data: d }) });
+      const x = JSON.parse(await r.text());
+      if (x.error) throw new Error(x.error === 'aksi tidak dikenal' ? 'Apps Script belum diperbarui.' : x.error);
+      d.disimpan = x.disimpan; simpan();
+      status('✅ Operan shift ' + d.h.shift.toLowerCase() + ' ' + d.h.tanggal.split('-').reverse().join('/') + ' tersimpan (' + x.disimpan + ').');
+      return true;
+    } catch (e) { status('Gagal menyimpan: ' + e.message); return false; }
+  }
+  // operan yang sudah disimpan untuk tanggal & shift ini (dari perangkat mana pun)
+  async function muatTersimpan() {
+    try {
+      const x = await api('aksi=operanMuat&tanggal=' + d.h.tanggal + '&shift=' + d.h.shift);
+      const rec = x.shift && x.shift[d.h.shift];
+      if (rec && rec.data) {
+        const h0 = Object.assign({}, d.h);
+        d = rec.data; d.h = Object.assign({}, d.h || {}, { tanggal: h0.tanggal, shift: h0.shift }); d.r = d.r || {}; d.pasien = d.pasien || [];
+        d.sumber = h0.tanggal + '|' + h0.shift.toLowerCase(); d.disimpan = rec.disimpan;
+        return rec.disimpan;
+      }
+    } catch (e) {}
+    return '';
+  }
+  async function rekap24() {
+    if (!d.h.tanggal) return;
+    status('Memuat operan 24 jam…');
+    try {
+      if (d.pasien.length) await simpanServer(true);
+      const x = await api('aksi=operanMuat&tanggal=' + d.h.tanggal);
+      const bagian = ['PAGI', 'SIANG', 'MALAM'].map((s) => {
+        const rec = x.shift[s];
+        return rec ? teksDari(rec.data, false) + '\n(disimpan ' + rec.disimpan + ')' : 'LAPORAN JAGA IGD SHIFT ' + s + '\n(belum disimpan)';
+      });
+      $('opHasil').textContent = 'REKAP OPERAN 24 JAM · ' + d.h.tanggal.split('-').reverse().join('/') + ' 07.00 – esok 07.00\n' + '='.repeat(60) + '\n\n' + bagian.join('\n\n' + '-'.repeat(60) + '\n\n');
+      mode24 = true; $('op24').textContent = '↩ Kembali ke shift ini';
+      status('Menampilkan rekap 24 jam. Ketik apa saja di isian untuk kembali ke shift ini.' + (x.word ? ' Word terakhir: ' + x.word.diubah + '.' : ''));
+    } catch (e) { status('Gagal: ' + e.message); }
+  }
+  async function word24() {
+    if (!d.h.tanggal) return;
+    status('Menyimpan & membuat Word operan 24 jam… (±30 detik)');
+    try {
+      if (d.pasien.length && !(await simpanServer(true))) return;
+      const x = await api('aksi=operanWord&tanggal=' + d.h.tanggal);
+      status('Word ' + x.nama + ' siap, mengunduh…');
+      location.href = x.unduh;
+    } catch (e) { status('Gagal: ' + e.message); }
+  }
+  let mode24 = false;
+
   /* ---------- aksi ---------- */
   async function ambil() {
     const t = token();
@@ -135,11 +202,12 @@
       const kode = String(d.h.shift || '').toLowerCase();
       const sumber = (d.h.tanggal || '') + '|' + kode;
       if (d.sumber && d.sumber !== sumber) d.pasien = d.pasien.filter((p) => !p.baris);   // ganti shift: pasien register shift lain dibuang
+      const tersimpan = (!d.pasien.length || d.sumber !== sumber) ? await muatTersimpan() : '';
       const res = await fetch(API_URL + '?aksi=operan&token=' + encodeURIComponent(t) + (d.h.tanggal && kode ? '&tanggal=' + d.h.tanggal + '&shift=' + kode : ''));
       const x = await res.json();
       if (x.error) { status(x.error); return; }
       d.h.shift = x.shiftNama; d.h.tanggal = x.tanggal; d.sumber = x.tanggal + '|' + x.shift;
-      d.r = Object.assign({}, x.rekap);
+      d.r = Object.assign({}, d.r || {}, x.rekap);
       let baru = 0;
       x.pasien.forEach((q) => {
         let p = d.pasien.find((y) => y.baris === q.baris);
@@ -155,7 +223,7 @@
         if (!d.h.dokter && q.dokter) d.h.dokter = q.dokter;
       });
       simpan(); isiHeader(); gambarPasien(); gambarHasil();
-      status('Shift ' + x.shiftNama.toLowerCase() + ' ' + x.mulai + '–' + x.akhir + ' · ' + x.rekap.total + ' pasien datang, ' + x.rekap.masih + ' masih di IGD' + (baru ? ' · ' + baru + ' baru ditambahkan' : '') + ' · ' + x.dibuat);
+      status('Shift ' + x.shiftNama.toLowerCase() + ' ' + x.mulai + '–' + x.akhir + ' · ' + x.rekap.total + ' pasien datang, ' + x.rekap.masih + ' masih di IGD' + (baru ? ' · ' + baru + ' baru ditambahkan' : '') + (tersimpan ? ' · memuat operan tersimpan (' + tersimpan + ')' : '') + ' · ' + x.dibuat);
     } catch (e) { status('Gagal mengambil data. Periksa koneksi lalu coba lagi.'); }
   }
 
@@ -177,8 +245,9 @@
       const p = d.pasien[+el.dataset.p]; p[el.dataset.k] = el.value;
       if (el.dataset.k === 'ats') el.closest('.op-pasien').className = 'op-kartu op-edit op-pasien ' + (el.value ? 'ats' + el.value.replace(/\D/g, '') : '');
     } else return;
-    simpan(); gambarHasil();
+    simpan(); keluar24(); gambarHasil();
   });
+  function keluar24() { if (mode24) { mode24 = false; $('op24').textContent = '👁 Rekap 24 jam'; } }
   document.addEventListener('change', (e) => { if (e.target.dataset.p != null && e.target.tagName === 'SELECT') { simpan(); gambarHasil(); } });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -209,6 +278,9 @@
   $('opSalinEmr').addEventListener('click', () => salin(false));
   $('opSalinWa').addEventListener('click', () => salin(true));
   $('opCetak').addEventListener('click', () => window.print());
+  $('opSimpan').addEventListener('click', () => simpanServer(false));
+  $('op24').addEventListener('click', () => { if (mode24) { keluar24(); gambarHasil(); status(''); } else rekap24(); });
+  $('opWord').addEventListener('click', word24);
 
   // login password IGD (staf/pimpinan) → token server, dipakai bersama halaman Input Register
   $('opLogin').addEventListener('submit', async (e) => {
