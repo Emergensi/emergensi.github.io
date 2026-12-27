@@ -105,9 +105,11 @@
     out.push(B('Masih di IGD : ' + masihN));
     if (ada(h.catatanShift)) { out.push(''); out.push(B('CATATAN SHIFT')); out.push(h.catatanShift); }
 
-    const penuh = d.pasien.filter(lengkap), ringkas = d.pasien.filter((p) => !lengkap(p));
-    if (penuh.length) { out.push(''); out.push(B('PASIEN DI IGD / PERLU TINDAK LANJUT:')); }
+    // semua pasien lengkap: yang masih di IGD / perlu tindak lanjut lebih dulu, lalu yang sudah keluar
+    const perlu = d.pasien.filter(lengkap), penuh = perlu.concat(d.pasien.filter((p) => !lengkap(p))), ringkas = [];
     penuh.forEach((p, i) => {
+      if (i === 0 && perlu.length) { out.push(''); out.push(B('PASIEN MASIH DI IGD / PERLU TINDAK LANJUT (' + perlu.length + '):')); }
+      if (i === perlu.length) { out.push(''); out.push(B('PASIEN SUDAH KELUAR IGD (' + (penuh.length - perlu.length) + '):')); }
       const garis = (label, v) => { if (ada(v)) out.push(label + String(v).trim()); };
       const daftar = (label, v, nomor) => { const x = barisDari(v); if (!x.length) return; out.push(B(label)); x.forEach((y, j) => out.push((nomor ? (j + 1) + '. ' : '- ') + y)); };
       out.push('');
