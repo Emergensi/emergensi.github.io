@@ -16,22 +16,42 @@
     'Rujuk — menunggu balasan RS', 'Rujuk — menunggu ambulans', 'Observasi IGD', 'Menunggu hasil penunjang', 'Menunggu advis / visite DPJP',
     'Pulang — menunggu obat / administrasi', 'APS — proses', 'Lainnya'];
 
-  // [kunci, label, jenis, kelas]
+  // [kunci, label, jenis, kelas, placeholder] · tiap bagian: [judul, kolom grid, medan]
   const BAGIAN = [
-    ['Identitas', [['nama', 'Nama'], ['umur', 'Umur'], ['jk', 'JK', 'pilih:|L|P'], ['rm', 'No. RM'], ['jaminan', 'Jaminan'],
-      ['jamDatang', 'Jam datang'], ['ats', 'ATS', 'pilih:|ATS 1|ATS 2|ATS 3|ATS 4|ATS 5'], ['triase', 'Triase', 'pilih:|MERAH|KUNING|HIJAU|HITAM']]],
-    ['Dokter', [['dpjp', 'DPJP', '', 'span2'], ['konsul', 'Raber / konsul — 1 baris per dokter, tulis (+) sudah visit / (−) belum', 'area', 'span2']]],
-    ['S — Subjektif', [['keluhan', 'Keluhan utama & anamnesis singkat', 'area', 'full'], ['riwayat', 'Riwayat penyakit / obat rutin', 'area', 'span2'], ['alergi', 'Alergi'],
+    ['Identitas', 6, [['nama', 'Nama', '', 'c2'], ['umur', 'Umur'], ['jk', 'JK', 'pilih:|L|P'], ['rm', 'No. RM', '', 'c2'],
+      ['jaminan', 'Jaminan'], ['jamDatang', 'Jam datang'], ['ats', 'ATS', 'pilih:|ATS 1|ATS 2|ATS 3|ATS 4|ATS 5'], ['triase', 'Triase', 'pilih:|MERAH|KUNING|HIJAU|HITAM']]],
+    ['Dokter', 2, [['dpjp', 'DPJP', '', '', 'dr. …, Sp…'], ['konsul', 'Raber / konsul', 'area', '', '1 baris per dokter, mis.\ndr. Steven, SpPD (+)\ndr. Halida, SpN (−)']]],
+    ['S — Subjektif', 2, [['keluhan', 'Keluhan utama & anamnesis', 'area', 'full'], ['riwayat', 'Riwayat penyakit / obat rutin', 'area'], ['alergi', 'Alergi', 'area'],
       ['perkembangan', 'Perkembangan selama di IGD', 'area', 'full']]],
-    ['O — Objektif', [['ku', 'Keadaan umum', 'pilih:|Baik|Tampak sakit ringan|Tampak sakit sedang|Tampak sakit berat'], ['kesadaran', 'Kesadaran / GCS'], ['td', 'TD (mmHg)'], ['hr', 'Nadi (x/mnt)'], ['rr', 'RR (x/mnt)'], ['suhu', 'Suhu (°C)'], ['spo2', 'SpO₂ (%)'],
-      ['o2', 'Oksigen (NK/NRM … lpm)'], ['gds', 'GDS'], ['fisik', 'Pemeriksaan fisik penting', 'area', 'full'],
-      ['lab', 'Laboratorium — jam: hasil (abnormal ditulis *tebal*)', 'area', 'span2'], ['rad', 'Radiologi / EKG / USG — jam: kesan', 'area', 'span2']]],
-    ['A — Assessment', [['diagnosis', 'Daftar masalah / diagnosis (1 baris = 1 masalah, otomatis bernomor)', 'area', 'full']]],
-    ['P — Terapi yang sudah diberikan', [['tindakan', 'Tindakan (dari register)', 'area', 'span2'], ['pO2', 'O₂ / ventilasi', 'area'], ['terapi', 'Tindakan lain (nebul, transfusi, dll.)', 'area'],
-      ['pInfus', 'IVFD (cairan, tetesan)', 'area'], ['pInjeksi', 'Injeksi (obat, dosis, jam)', 'area'], ['pOral', 'Oral', 'area', 'span2']]],
-    ['Rencana & serah terima', [['rencana', 'Rencana / disposisi', 'pilih:' + RENCANA.join('|'), 'span2'], ['tujuan', 'Kamar / RS tujuan'],
-      ['target', 'Target / evaluasi (mis. MAP > 65, SpO₂ > 94%) — untuk pasien kritis', 'area', 'full'], ['followup', 'Follow up untuk shift berikutnya (1 baris = 1 tugas)', 'area', 'full'], ['program', 'Program / advis DPJP', 'area', 'full'], ['catatan', 'Catatan', 'area', 'full']]]
+    ['O — Objektif', 6, [['ku', 'Keadaan umum', 'pilih:|Baik|Tampak sakit ringan|Tampak sakit sedang|Tampak sakit berat', 'c2'], ['kesadaran', 'Kesadaran / GCS', '', 'c2', 'CM / E4V5M6'],
+      ['o2', 'Oksigen', '', 'c2', 'NK 3 lpm / NRM 10 lpm'], ['td', 'TD', '', '', 'mmHg'], ['hr', 'Nadi', '', '', 'x/mnt'], ['rr', 'RR', '', '', 'x/mnt'], ['suhu', 'Suhu', '', '', '°C'],
+      ['spo2', 'SpO₂', '', '', '%'], ['gds', 'GDS', '', '', 'mg/dL'], ['fisik', 'Pemeriksaan fisik', 'area', 'full'],
+      ['lab', 'Laboratorium', 'area', 'c3', 'jam: hasil · abnormal ditulis *tebal*'], ['rad', 'Radiologi / EKG / USG', 'area', 'c3', 'jam: kesan']]],
+    ['A — Assessment', 1, [['diagnosis', 'Diagnosis / daftar masalah', 'area', 'full', '1 baris = 1 masalah (otomatis bernomor)']]],
+    ['P — Terapi yang sudah diberikan', 2, [['tindakan', 'Tindakan', 'area', '', 'TTV, pasang infus, nebul, hecting, …'], ['pInfus', 'IVFD', 'area', '', 'RL 20 tpm, NaCl 0,9% …'],
+      ['pInjeksi', 'Injeksi', 'area', '', 'obat, dosis, jam'], ['pOral', 'Oral', 'area', '', 'obat, dosis']]],
+    ['Rencana & serah terima', 2, [['rencana', 'Rencana / disposisi', 'pilih:' + RENCANA.join('|')], ['tujuan', 'Kamar / RS tujuan'],
+      ['target', 'Target / evaluasi', 'area', '', 'pasien kritis, mis. MAP > 65, SpO₂ > 94%'], ['followup', 'Follow up shift berikutnya', 'area', '', '1 baris = 1 tugas'],
+      ['program', 'Program / advis DPJP', 'area'], ['catatan', 'Catatan', 'area']]]
   ];
+
+  // Data lama: "Terapi" satu kotak & O₂ di bagian P → dipindah otomatis ke IVFD / Injeksi / Oral / Tindakan dan Oksigen (O)
+  function rapikanP(p) {
+    if (!p) return p;
+    if (p.pO2 && !p.o2) p.o2 = p.pO2;
+    delete p.pO2;
+    if (p.terapi) {
+      const tambah = (k, v) => { p[k] = [p[k], v].filter((x) => String(x || '').trim()).join('\n'); };
+      String(p.terapi).split(/\n+/).map((x) => x.trim().replace(/^[-•]\s*/, '')).filter(Boolean).forEach((x) => {
+        if (/^(infus|ivfd|rl\b|nacl|ns\b|d5|d10|asering|kaen|futrolit)/i.test(x)) tambah('pInfus', x.replace(/^(infus|ivfd)\s*[:\-]?\s*/i, ''));
+        else if (/^(inj|injeksi|iv\b|im\b|sc\b|drip)/i.test(x)) tambah('pInjeksi', x.replace(/^(inj\.?|injeksi)\s*[:\-]?\s*/i, ''));
+        else if (/^(po\b|p\.o|oral)/i.test(x)) tambah('pOral', x.replace(/^(po|p\.o\.?|oral)\s*[:\-]?\s*/i, ''));
+        else tambah('tindakan', x);
+      });
+      delete p.terapi;
+    }
+    return p;
+  }
 
   let d = muat();
 
@@ -42,7 +62,7 @@
     const iso = tgl.getFullYear() + '-' + String(tgl.getMonth() + 1).padStart(2, '0') + '-' + String(tgl.getDate()).padStart(2, '0');
     return { h: { tanggal: iso, shift, dokter: '', perawat: '', penerima: '', penerimaPerawat: '', catatanShift: '' }, r: {}, pasien: [] };
   }
-  function muat() { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || kosong(); } catch (e) { return kosong(); } }
+  function muat() { try { const x = JSON.parse(localStorage.getItem(KEY) || 'null') || kosong(); (x.pasien || []).forEach(rapikanP); return x; } catch (e) { return kosong(); } }
   function simpan() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   const status = (t) => { $('opStatus').textContent = t || ''; };
 
@@ -52,15 +72,15 @@
     document.querySelectorAll('[data-r]').forEach((el) => { el.value = d.r[el.dataset.r] == null ? '' : d.r[el.dataset.r]; });
   }
 
-  function medan(p, i, [k, label, jenis, kelas]) {
+  function medan(p, i, [k, label, jenis, kelas, ph]) {
     const v = p[k] == null ? '' : p[k];
     let el;
     if ((jenis || '').startsWith('pilih:')) {
       const op = jenis.slice(6).split('|');
       if (v && !op.includes(v)) op.push(v);
       el = `<select data-p="${i}" data-k="${k}">${op.map((o) => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
-    } else if (jenis === 'area') el = `<textarea data-p="${i}" data-k="${k}">${esc(v)}</textarea>`;
-    else el = `<input data-p="${i}" data-k="${k}" value="${esc(v)}">`;
+    } else if (jenis === 'area') el = `<textarea data-p="${i}" data-k="${k}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(v)}</textarea>`;
+    else el = `<input data-p="${i}" data-k="${k}" value="${esc(v)}"${ph ? ` placeholder="${esc(ph)}"` : ''}>`;
     return `<label class="op-f ${kelas || ''}"><span>${esc(label)}</span>${el}</label>`;
   }
 
@@ -74,9 +94,11 @@
       <div class="op-kartu op-edit op-pasien ${p.ats ? 'ats' + String(p.ats).replace(/\D/g, '') : ''}">
         <div class="op-ph"><div><b>${i + 1}. ${esc(p.nama || 'Pasien baru')}</b> ${p.masih === true ? '<span class="op-tag masih">Masih di IGD</span>' : p.masih === false ? '<span class="op-tag keluar">Keluar ' + esc(p.jamKeluar) + '</span>' : ''}${p.dariSebelumnya ? ' <span class="op-tag lama">dari shift sebelumnya</span>' : ''}<small>${esc([p.umur && p.umur + ' th', p.jaminan, p.rm && 'RM ' + p.rm, p.jamDatang && 'datang ' + p.jamDatang].filter(Boolean).join(' · '))}${p.baris ? ' · register baris ' + p.baris : ''}</small></div>
           <span style="display:flex;gap:6px"><button type="button" class="op-btn kecil" data-naik="${i}" title="Naikkan">↑</button><button type="button" class="op-btn kecil hapus" data-hapus="${i}">Hapus</button></span></div>
-        ${BAGIAN.map(([judul, f]) => `<div class="op-sub">${esc(judul)}</div><div class="op-grid ${judul.startsWith('S') || judul.startsWith('P') || judul.startsWith('A') ? 'lebar' : ''}">${f.map((x) => medan(p, i, x)).join('')}</div>`).join('')}
+        ${BAGIAN.map(([judul, kol, f]) => `<div class="op-sub">${esc(judul)}</div><div class="op-grid g${kol}">${f.map((x) => medan(p, i, x)).join('')}</div>`).join('')}
       </div>`).join('');
+    root.querySelectorAll('textarea').forEach(tinggi);
   }
+  function tinggi(t) { t.style.height = 'auto'; t.style.height = Math.max(58, t.scrollHeight + 2) + 'px'; }   // kotak isian menyesuaikan panjang teks
 
   /* ---------- hasil teks ---------- */
   function teks(wa) { return teksDari(d, wa); }
@@ -135,8 +157,8 @@
       blok('O:', [ada(p.ku) && 'Keadaan umum : ' + p.ku, ada(p.kesadaran) && 'Kesadaran : ' + p.kesadaran, ttvDari(p) && 'TTV : ' + ttvDari(p), ada(p.fisik) && 'Pemeriksaan fisik : ' + p.fisik,
         (ada(p.lab) || ada(p.rad)) && 'Penunjang : ' + [ada(p.lab) && 'Lab ' + p.lab, ada(p.rad) && 'Radiologi/EKG ' + p.rad].filter(Boolean).join(' | ')]);
       if (barisDari(p.diagnosis).length > 1) daftar('A:', p.diagnosis, true); else blok('A:', [barisDari(p.diagnosis)[0]]);
-      const tdk = [p.tindakan, ada(p.pO2) && 'O2 ' + p.pO2, p.terapi].filter(ada).join('; ');
-      blok('P:', [tdk && 'Tindakan : ' + tdk, ada(p.pInfus) && 'IVFD : ' + p.pInfus, ada(p.pInjeksi) && 'Injeksi : ' + p.pInjeksi, ada(p.pOral) && 'Oral : ' + p.pOral]);
+      rapikanP(p);
+      blok('P:', [ada(p.tindakan) && 'Tindakan : ' + p.tindakan, ada(p.pInfus) && 'IVFD : ' + p.pInfus, ada(p.pInjeksi) && 'Injeksi : ' + p.pInjeksi, ada(p.pOral) && 'Oral : ' + p.pOral]);
       garis('Rencana : ', [p.rencana, p.tujuan].filter(ada).join(' — '));
       daftar('TARGET / EVALUASI:', p.target);
       daftar('FOLLOW UP:', p.followup);
@@ -180,7 +202,7 @@
       const rec = x.shift && x.shift[d.h.shift];
       if (rec && rec.data) {
         const h0 = Object.assign({}, d.h);
-        d = rec.data; d.h = Object.assign({}, d.h || {}, { tanggal: h0.tanggal, shift: h0.shift }); d.r = d.r || {}; d.pasien = d.pasien || [];
+        d = rec.data; d.h = Object.assign({}, d.h || {}, { tanggal: h0.tanggal, shift: h0.shift }); d.r = d.r || {}; d.pasien = (d.pasien || []).map(rapikanP);
         d.sumber = h0.tanggal + '|' + h0.shift.toLowerCase(); d.disimpan = rec.disimpan;
         return rec.disimpan;
       }
@@ -287,6 +309,7 @@
 
   document.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.tagName === 'TEXTAREA' && el.dataset.p != null) tinggi(el);
     if (el.dataset.h) d.h[el.dataset.h] = el.value;
     else if (el.dataset.r) d.r[el.dataset.r] = el.value === '' ? '' : +el.value;
     else if (el.dataset.p != null) {
