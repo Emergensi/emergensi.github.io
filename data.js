@@ -3,24 +3,11 @@
 window.IGD_LINK_GROUPS = [
   {
     "id": "operasional",
-    "urutan": ["operasional-operan-jaga", "operasional-kamar-ranap", "operasional-aviat-in-hospital", "operasional-aviat-out-hospital", "operasional-patient-registration", "operasional-patient-registration-homecare", "panduan-dokumentasi-klinis", "operasional-formulir-igd", "operasional-gdrive-ugd-file"],
+    "urutan": ["operasional-kamar-ranap", "operasional-aviat-in-hospital", "operasional-aviat-out-hospital", "operasional-patient-registration", "operasional-patient-registration-homecare", "panduan-dokumentasi-klinis", "operasional-formulir-igd", "operasional-gdrive-ugd-file"],
     "title": "Beranda Operasional",
     "subtitle": "Tautan kerja harian setiap shift: register, formulir, AVIAT, dan folder IGD.",
     "icon": "⚡",
     "items": [
-      {
-        "title": "Operan Jaga IGD",
-        "desc": "Laporan operan antar shift: semua pasien IGD per shift diambil dari Register, lengkapi SOAP, terapi & follow up, lalu salin ke EMR/WA.",
-        "url": "operan/",
-        "type": "Halaman",
-        "tag": "page",
-        "slug": "operasional-operan-jaga",
-        "localPath": "operan/",
-        "externalUrl": "",
-        "aksi": [
-          {"label": "Buka operan", "url": "operan/"}
-        ]
-      },
       {
         "title": "Kamar Rawat Inap",
         "desc": "Ketersediaan bed rawat inap terkini: kosong, terisi, dan rencana pulang per kelas. Cek sebelum terima rujukan.",
@@ -125,14 +112,14 @@ window.IGD_LINK_GROUPS = [
   {
     "id": "laporan",
     "title": "Laporan",
-    "subtitle": "Kumpulan laporan, rekap, notulen, dan berita acara IGD dalam satu halaman.",
+    "subtitle": "Operan jaga, laporan kematian, dan cakupan layanan IGD. Akses Pimpinan juga melihat laporan harian, bulanan, keuangan, dan sarana.",
     "icon": "📊",
-    "akses": "pimpinan",
     "refs": [
+      "operasional-operan-jaga",
+      "laporan-kematian-igd",
+      "laporan-cakupan-igd",
       "laporan-harian-igd",
       "laporan-bulanan-igd",
-      "laporan-cakupan-igd",
-      "laporan-kematian-igd",
       "operasional-billing-pasien",
       "operasional-claim-bpjs-tk",
       "operasional-inventaris-igd",
@@ -141,8 +128,22 @@ window.IGD_LINK_GROUPS = [
       "manajemen-input-suhu-ruangan",
       "manajemen-data-ambulance"
     ],
-    "kelompok": [{"judul": "Laporan Harian & Bulanan", "slugs": ["laporan-harian-igd", "laporan-bulanan-igd", "laporan-cakupan-igd"]}, {"judul": "Laporan Kejadian", "slugs": ["laporan-kematian-igd"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
+    "refsPimpinan": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"],
+    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["operasional-operan-jaga", "laporan-kematian-igd", "laporan-cakupan-igd"]}, {"judul": "Laporan Harian & Bulanan", "slugs": ["laporan-harian-igd", "laporan-bulanan-igd"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
     "items": [
+      {
+        "title": "Operan Jaga IGD",
+        "desc": "Laporan operan antar shift: semua pasien IGD per shift diambil dari Register, lengkapi SOAP, terapi & follow up, lalu salin ke EMR/WA.",
+        "url": "operan/",
+        "type": "Halaman",
+        "tag": "page",
+        "slug": "operasional-operan-jaga",
+        "localPath": "operan/",
+        "externalUrl": "",
+        "aksi": [
+          {"label": "Buka operan", "url": "operan/"}
+        ]
+      },
       {
         "title": "Laporan Kematian IGD",
         "desc": "Isi laporan kematian pasien IGD (DOA & meninggal di IGD) lewat web, laporan tersimpan ke folder Drive.",
@@ -404,7 +405,7 @@ window.IGD_LINK_GROUPS = [
     "title": "Manajemen Unit",
     "subtitle": "Laporan, rapat dan notulen, SDM dan pelatihan, inventaris dan stok, serta administrasi keuangan.",
     "icon": "🧭",
-    "kelompok": [{"judul": "Laporan Pelayanan", "slugs": ["laporan-kematian-igd", "laporan-cakupan-igd", "laporan-harian-igd", "laporan-bulanan-igd"]}, {"judul": "SDM & Kepegawaian", "slugs": ["manajemen-sip-perawat-and-bidan", "manajemen-spk-rkk", "operasional-in-house-training"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "panduan-dokumentasi-klinis"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
+    "kelompok": [{"judul": "SDM & Kepegawaian", "slugs": ["manajemen-sip-perawat-and-bidan", "manajemen-spk-rkk", "operasional-in-house-training"]}, {"judul": "Keuangan & Klaim", "slugs": ["operasional-billing-pasien", "operasional-claim-bpjs-tk", "panduan-dokumentasi-klinis"]}, {"judul": "Sarana, Alat & Logistik", "slugs": ["operasional-inventaris-igd", "manajemen-berita-acara-serah-terima-barang", "manajemen-berita-acara-perbaikan-and-permintaan", "manajemen-input-suhu-ruangan", "manajemen-data-ambulance"]}],
     "items": [
       {
         "title": "Suhu Ruangan",

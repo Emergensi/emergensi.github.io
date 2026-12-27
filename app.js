@@ -7,7 +7,7 @@
   RAW_GROUPS.forEach((group) => group.items.forEach((item) => { BY_SLUG[item.slug] = item; }));
   const GROUPS = RAW_GROUPS
     .filter((group) => group.akses !== 'pimpinan' || ROLE === 'pimpinan')
-    .map((group) => ({ ...group, items: (group.refs ? group.refs.map((slug) => BY_SLUG[slug]).filter(Boolean) : group.items)
+    .map((group) => ({ ...group, items: (group.refs ? group.refs.filter((slug) => ROLE === 'pimpinan' || !(group.refsPimpinan || []).includes(slug)).map((slug) => BY_SLUG[slug]).filter(Boolean) : group.items)
       .filter((item) => (item.akses !== 'pimpinan' || ROLE === 'pimpinan') && !item.arsip) }))   // "arsip": tidak dipakai lagi, disembunyikan
     .filter((group) => group.items.length);
   const ROOT = document.body ? (document.body.dataset.root || '') : '';
@@ -414,7 +414,7 @@
       if (group.kelompok && !query) {
         const dipakai = new Set();
         isiKartu = group.kelompok.map((k) => {
-          const isi = k.slugs.map((sl) => items.find((i) => i.slug === sl)
+          const isi = k.slugs.filter((sl) => ROLE === 'pimpinan' || !(group.refsPimpinan || []).includes(sl)).map((sl) => items.find((i) => i.slug === sl)
             || (BY_SLUG[sl] && !BY_SLUG[sl].arsip && (BY_SLUG[sl].akses !== 'pimpinan' || ROLE === 'pimpinan') ? BY_SLUG[sl] : null)).filter(Boolean);   // kartu dari grup lain boleh ikut ditampilkan
           isi.forEach((i) => dipakai.add(i.slug));
           return isi.length ? `<section class="kelompok"><h3 class="kelompok-judul">${k.judul}</h3><div class="card-grid">${isi.map(linkCard).join('')}</div></section>` : '';
