@@ -165,6 +165,7 @@
       daftar('PROGRAM DPJP:', p.program);
       garis('Catatan : ', p.catatan);
     });
+    if (!d.pasien.length) { out.push(''); out.push(B('Tidak ada pasien IGD pada shift ini.')); }
     out.push('');
     out.push('Diserahkan : ' + [h.dokter, h.perawat].filter(ada).join(' / ') + '   Diterima : ' + [h.penerima, h.penerimaPerawat].filter(ada).join(' / '));
     return out.join('\n');
