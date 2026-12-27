@@ -142,7 +142,7 @@ window.IGD_LINK_GROUPS = [
         "externalUrl": "",
         "aksi": [
           {"label": "Buka operan", "url": "operan/"},
-          {"label": "Folder operan (Word 24 jam)", "url": "laporan/folder/?f=operan"}
+          {"label": "Folder operan bulan ini", "url": "laporan/folder/?f=operan"}
         ]
       },
       {
