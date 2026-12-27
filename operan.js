@@ -129,7 +129,7 @@
   /* ---------- aksi ---------- */
   async function ambil() {
     const t = token();
-    if (!t) { status('Ambil dari Register perlu login dengan password IGD (menu Keluar → masuk lagi sebagai staf/pimpinan).'); return; }
+    if (!t) { $('opLogin').hidden = false; $('opPass').focus(); status('Masukkan password IGD untuk mengambil data dari Register.'); return; }
     status('Mengambil data dari Register…');
     try {
       const kode = String(d.h.shift || '').toLowerCase();
@@ -210,6 +210,22 @@
   $('opSalinWa').addEventListener('click', () => salin(true));
   $('opCetak').addEventListener('click', () => window.print());
 
+  // login password IGD (staf/pimpinan) → token server, dipakai bersama halaman Input Register
+  $('opLogin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pw = $('opPass').value; if (!pw) return;
+    status('Memeriksa password…');
+    try {
+      const r = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'login', password: pw }) })).json();
+      if (!r.token) { status(r.error === 'password salah' ? 'Password salah.' : (r.error || 'Login gagal.')); return; }
+      const sampai = r.berlakuJam ? Date.now() + r.berlakuJam * 3600e3 : 9e15;
+      localStorage.setItem('input_token_v1', JSON.stringify({ token: r.token, peran: r.peran, sampai }));
+      if (r.peran === 'pimpinan') localStorage.setItem('pantau_token_v1', JSON.stringify({ token: r.token, sampai }));
+      $('opPass').value = ''; $('opLogin').hidden = true;
+      ambil();
+    } catch (err) { status('Gagal terhubung ke server. Coba lagi.'); }
+  });
+
   isiHeader(); gambarPasien(); gambarHasil();
-  if (!token()) status('Login staf/pimpinan diperlukan untuk mengambil data dari Register; isian manual tetap bisa.');
+  if (!token()) { $('opLogin').hidden = false; status('Isian manual tetap bisa; untuk mengambil data dari Register masukkan password IGD.'); }
 })();
