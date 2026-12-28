@@ -51,7 +51,7 @@
       const a = x.angka;
       word = x.word;
       $('lhAngka').innerHTML = [
-        [a.total, 'pasien (07–07)'], [a.ip, 'rawat inap'], [a.op, 'rawat jalan'], [a.rujuk, 'dirujuk'], [a.mati, 'DOA / meninggal'],
+        [a.total, 'pasien (07–07)'], [a.ip, 'RI (rawat inap)'], [a.op, 'RJ (rawat jalan)'], [a.rujuk, 'dirujuk'], [a.mati, 'DOA / meninggal'],
         [pct(a.ip, a.total), 'konversi · kumulatif ' + pct(a.kumIp, a.kumTotal)]
       ].map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
       const w = [];
