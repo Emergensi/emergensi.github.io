@@ -61,7 +61,17 @@
       $('lhFrame').srcdoc = x.html;
       $('lhHasil').hidden = false; $('lhAksi').hidden = false;
       if (x.konversi) link($('lhKonversi'), x.konversi);
-      pesan('Laporan ' + tglId(tgl) + ' siap.' + (word ? ' File Word tersimpan di Drive (' + word.diubah + ').' : ''));
+      // Buat laporan = sekaligus memperbarui file Word di folder Drive + tab Konversi tanggal itu
+      if (x.selesai) {
+        pesan('Laporan ' + tglId(tgl) + ' siap. Memperbarui file Word di Drive & Konversi… (±30 detik)');
+        try {
+          const b = await api('aksi=laporanHarianBuat&tanggal=' + tgl);
+          word = b.word || word; if (b.konversi) link($('lhKonversi'), b.konversi);
+          pesan('Laporan ' + tglId(tgl) + ' siap. File Word di Drive diperbarui' + (word ? ' (' + word.diubah + ')' : '') + '.');
+        } catch (e) { pesan('Laporan siap, tetapi file Word di Drive gagal diperbarui: ' + e.message); }
+      } else {
+        pesan('Laporan ' + tglId(tgl) + ' siap (pratinjau). File Word dibuat setelah periode selesai pukul 07.00.');
+      }
     } catch (e) { pesan(e.message); }
     $('lhBuat').disabled = false;
   }
