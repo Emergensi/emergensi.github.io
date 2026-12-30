@@ -245,7 +245,7 @@
     return jadwalCache[tgl];
   }
   const namaShift = (j, jenis, shift) => ((j && j[jenis] && j[jenis].orang) || [])
-    .filter((o) => o.tugas.some((t) => t.shift === shift && (!t.tempat || t.tempat === 'IGD'))).map((o) => o.nama.replace(/\s+/g, ' ').trim());
+    .filter((o) => !/\s+HD$/i.test(String(o.nama).trim()) && o.tugas.some((t) => t.shift === shift && (t.tempat === 'IGD' || (jenis !== 'dokter' && !t.tempat)))).map((o) => o.nama.replace(/\s+/g, ' ').trim());
   async function isiPetugas() {
     const tgl = d.h.tanggal, sh = d.h.shift;
     if (!tgl || !SHIFT_JADWAL[sh]) return;
